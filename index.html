@@ -47,6 +47,71 @@
         .animate-spin-slow {
             animation: spin 3s linear infinite; /* 3 detik untuk putaran penuh */
         }
+        
+        /* Responsive Modal Enhancements */
+        .touch-manipulation {
+            touch-action: manipulation;
+        }
+        
+        /* Modal responsive scrolling */
+        #about-modal .overflow-y-auto {
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db #f9fafb;
+        }
+        
+        #about-modal .overflow-y-auto::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #about-modal .overflow-y-auto::-webkit-scrollbar-track {
+            background: #f9fafb;
+            border-radius: 3px;
+        }
+        
+        #about-modal .overflow-y-auto::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+        
+        #about-modal .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        
+        /* Enhanced touch responsiveness for small screens */
+        @media (max-width: 640px) {
+            #about-modal {
+                padding: 16px;
+            }
+            
+            #about-modal .rounded-2xl {
+                border-radius: 1rem;
+            }
+            
+            /* Larger touch targets on mobile */
+            #about-modal button {
+                min-height: 48px;
+                min-width: 48px;
+            }
+        }
+        
+        /* Tablet optimizations */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            #about-modal .lg\:grid-cols-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        
+        /* Desktop enhancements */
+        @media (min-width: 1025px) {
+            #about-modal .lg\:grid-cols-4 {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+            
+            #about-modal .hover\:scale-105:hover {
+                transform: scale(1.05);
+            }
+        }
+        
         /* Custom scrollbar */
     </style>
 </head>
@@ -513,64 +578,64 @@
         </div>
 
         <!-- About Me Modal -->
-        <div id="about-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-            <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 w-full max-w-md transform transition-all duration-300 scale-95">
+        <div id="about-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden px-4 py-8">
+            <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl transform transition-all duration-300 scale-95 max-h-full overflow-y-auto">
                 <!-- Modal Header -->
-                <div class="text-center mb-6">
-                    <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="text-center mb-4 sm:mb-6">
+                    <div class="mx-auto flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-blue-100 mb-3 sm:mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">About Me</h3>
+                    <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mb-2">About Me</h3>
                 </div>
 
                 <!-- About Content -->
-                <div class="text-center mb-6">
-                    <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl p-4 mb-4">
-                        <h4 class="text-lg font-bold text-gray-800 mb-2">📚 BERLIAN</h4>
-                    <p class="text-sm text-blue-600 font-medium mb-3">BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
-                        <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                <div class="text-center mb-4 sm:mb-6">
+                    <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl p-3 sm:p-4 lg:p-5 mb-3 sm:mb-4">
+                        <h4 class="text-base sm:text-lg lg:text-xl font-bold text-gray-800 mb-2">📚 BERLIAN</h4>
+                        <p class="text-xs sm:text-sm lg:text-base text-blue-600 font-medium mb-2 sm:mb-3 leading-relaxed">BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
+                        <p class="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed mb-2 sm:mb-3">
                             Aplikasi edukatif yang dirancang khusus untuk membantu anak-anak belajar membaca dan menulis dengan cara yang menyenangkan dan interaktif.
                         </p>
-                        <div class="bg-white rounded-lg p-3 border border-blue-200">
-                            <p class="text-xs text-gray-500 mb-1">Dikembangkan oleh:</p>
-                            <p class="font-semibold text-blue-600">Fudak Winduko</p>
+                        <div class="bg-white rounded-lg p-2 sm:p-3 border border-blue-200">
+                            <p class="text-xs sm:text-sm text-gray-500 mb-1">Dikembangkan oleh:</p>
+                            <p class="text-sm sm:text-base font-semibold text-blue-600">Fudak Winduko</p>
                         </div>
                     </div>
                     
-                    <div class="grid grid-cols-2 gap-3 mb-4">
-                        <div class="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <div class="text-green-600 text-xl mb-1">📖</div>
-                            <p class="text-xs font-semibold text-green-800">Membaca</p>
-                            <p class="text-xs text-green-600">Cerita Interaktif</p>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-4">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-2 sm:p-3">
+                            <div class="text-green-600 text-lg sm:text-xl lg:text-2xl mb-1">📖</div>
+                            <p class="text-xs sm:text-sm font-semibold text-green-800">Membaca</p>
+                            <p class="text-xs sm:text-sm text-green-600">Cerita Interaktif</p>
                         </div>
-                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                            <div class="text-orange-600 text-xl mb-1">✏️</div>
-                            <p class="text-xs font-semibold text-orange-800">Menulis</p>
-                            <p class="text-xs text-orange-600">Latihan Huruf</p>
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-2 sm:p-3">
+                            <div class="text-orange-600 text-lg sm:text-xl lg:text-2xl mb-1">✏️</div>
+                            <p class="text-xs sm:text-sm font-semibold text-orange-800">Menulis</p>
+                            <p class="text-xs sm:text-sm text-orange-600">Latihan Huruf</p>
                         </div>
-                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                            <div class="text-purple-600 text-xl mb-1">🎮</div>
-                            <p class="text-xs font-semibold text-purple-800">Bermain</p>
-                            <p class="text-xs text-purple-600">Game Edukatif</p>
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 sm:p-3">
+                            <div class="text-purple-600 text-lg sm:text-xl lg:text-2xl mb-1">🎮</div>
+                            <p class="text-xs sm:text-sm font-semibold text-purple-800">Bermain</p>
+                            <p class="text-xs sm:text-sm text-purple-600">Game Edukatif</p>
                         </div>
-                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                            <div class="text-yellow-600 text-xl mb-1">⭐</div>
-                            <p class="text-xs font-semibold text-yellow-800">Reward</p>
-                            <p class="text-xs text-yellow-600">Sistem Bintang</p>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-2 sm:p-3">
+                            <div class="text-yellow-600 text-lg sm:text-xl lg:text-2xl mb-1">⭐</div>
+                            <p class="text-xs sm:text-sm font-semibold text-yellow-800">Reward</p>
+                            <p class="text-xs sm:text-sm text-yellow-600">Sistem Bintang</p>
                         </div>
                     </div>
                     
-                    <div class="text-xs text-gray-500">
+                    <div class="text-xs sm:text-sm text-gray-500 mt-2">
                         Version 1.0 • 2025
                     </div>
                 </div>
 
                 <!-- Modal Actions -->
-                <div class="flex justify-center">
-                    <button id="about-close-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg">
-                        <span class="text-sm">Tutup</span>
+                <div class="flex justify-center pt-2 sm:pt-4">
+                    <button id="about-close-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 sm:py-3 sm:px-8 lg:py-4 lg:px-10 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg touch-manipulation">
+                        <span class="text-sm sm:text-base lg:text-lg">Tutup</span>
                     </button>
                 </div>
             </div>
@@ -650,6 +715,56 @@
                 }
             }
             
+            // Listen for storage changes to sync avatar across pages
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'currentAvatar' || e.key === 'avatarUpdateTime') {
+                    updateMainAvatar();
+                }
+            });
+            
+            // Listen for custom avatar update events (for same-page updates)
+            window.addEventListener('avatarUpdated', function(e) {
+                updateMainAvatar();
+            });
+            
+            // Enhanced page visibility and focus handlers for avatar sync
+            function handlePageVisibilityChange() {
+                if (!document.hidden) {
+                    // Page became visible, check for avatar updates
+                    checkForAvatarUpdates();
+                    updateMainAvatar();
+                    updateMainStarCount();
+                    updateUserDisplay();
+                }
+            }
+            
+            function handleWindowFocus() {
+                // Window gained focus, sync all data including avatar
+                checkForAvatarUpdates();
+                updateMainAvatar();
+                updateMainStarCount();
+                updateUserDisplay();
+            }
+            
+            // Check for avatar updates based on timestamp
+            function checkForAvatarUpdates() {
+                const lastUpdateTime = localStorage.getItem('avatarUpdateTime');
+                const currentTime = Date.now();
+                
+                // If avatar was updated in the last 30 seconds, refresh it
+                if (lastUpdateTime && (currentTime - parseInt(lastUpdateTime)) < 30000) {
+                    updateMainAvatar();
+                }
+            }
+            
+            // Listen for postMessage from other windows/iframes
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'avatarUpdated') {
+                    currentAvatar = e.data.avatar;
+                    updateMainAvatar();
+                }
+            });
+            
             // Load and display user information
             function updateUserDisplay() {
                 const userInfo = JSON.parse(localStorage.getItem('userInfo')) || null;
@@ -696,26 +811,37 @@
                 }
             }
             
-            // Initialize displays
+            // Initialize displays with immediate avatar check
             updateMainAvatar();
             updateMainStarCount();
             updateUserDisplay();
             
+            // Force avatar refresh on page load (in case user came from profile)
+            setTimeout(() => {
+                updateMainAvatar();
+            }, 100);
+            
             // Update displays when page becomes visible (for when user returns from other pages)
-            document.addEventListener('visibilitychange', function() {
-                if (!document.hidden) {
-                    updateMainAvatar();
-                    updateMainStarCount();
-                    updateUserDisplay();
-                }
-            });
+            document.addEventListener('visibilitychange', handlePageVisibilityChange);
             
             // Update displays when window gains focus (for navigation between pages)
-            window.addEventListener('focus', function() {
+            window.addEventListener('focus', handleWindowFocus);
+            
+            // Additional check when page loads completely
+            window.addEventListener('load', function() {
                 updateMainAvatar();
                 updateMainStarCount();
                 updateUserDisplay();
             });
+            
+            // Periodically check for avatar updates (fallback mechanism)
+            setInterval(function() {
+                const storedAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                const mainAvatarDisplay = document.getElementById('main-avatar-display');
+                if (mainAvatarDisplay && mainAvatarDisplay.textContent !== storedAvatar.emoji) {
+                    updateMainAvatar();
+                }
+            }, 2000); // Check every 2 seconds
             
             // Store original texts to reset them later
             const storyParagraphs = document.querySelectorAll('.story-text');
