@@ -162,7 +162,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
-                <h1 class="text-lg sm:text-xl font-bold text-gray-800 truncate px-2">🔤 Menebali Huruf</h1>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-800 truncate px-2">🔤 Menebali Huruf & Angka</h1>
                 <div class="bg-yellow-100 border border-yellow-300 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
                     <span id="star-count" class="font-bold text-yellow-700 text-sm">0</span>
                     <span class="text-sm">⭐</span>
@@ -183,12 +183,15 @@
                     </div>
                     
                     <!-- Letter Category Tabs -->
-                    <div class="flex gap-2 mb-4 justify-center sm:justify-start">
+                    <div class="flex gap-2 mb-4 justify-center sm:justify-start flex-wrap">
                         <button id="tab-uppercase" class="tab-btn bg-orange-500 text-white px-4 py-2 rounded-lg font-medium text-sm active">
                             Huruf Besar (A-Z)
                         </button>
                         <button id="tab-lowercase" class="tab-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm">
                             Huruf Kecil (a-z)
+                        </button>
+                        <button id="tab-numbers" class="tab-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm">
+                            Angka (1-10)
                         </button>
                     </div>
                     
@@ -201,6 +204,11 @@
                         <!-- Lowercase Letters a-z -->
                         <div id="lowercase-cards" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-13 gap-2 sm:gap-3 hidden">
                             <!-- Generate a-z cards dynamically via JavaScript -->
+                        </div>
+                        
+                        <!-- Numbers 1-10 -->
+                        <div id="numbers-cards" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 gap-2 sm:gap-3 hidden">
+                            <!-- Generate 1-10 cards dynamically via JavaScript -->
                         </div>
                     </div>
                 </div>
@@ -233,7 +241,7 @@
                 </div>
 
                 <div class="text-center">
-                    <p class="text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base px-2">Pilih huruf di atas, lalu tebalkan huruf yang muncul di papan putih!</p>
+                    <p class="text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base px-2">Pilih huruf atau angka di atas, lalu tebalkan yang muncul di papan putih!</p>
                     <button class="bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold hover:bg-green-600 text-sm sm:text-base touch-manipulation" onclick="checkLetter()">
                         ✅ Periksa Hasil
                     </button>
@@ -252,6 +260,7 @@
         function generateLetterCards() {
             const uppercaseContainer = document.getElementById('uppercase-cards');
             const lowercaseContainer = document.getElementById('lowercase-cards');
+            const numbersContainer = document.getElementById('numbers-cards');
             
             // Generate uppercase A-Z
             for (let i = 65; i <= 90; i++) {
@@ -266,18 +275,30 @@
                 const card = createLetterCard(letter, 'lowercase');
                 lowercaseContainer.appendChild(card);
             }
+            
+            // Generate numbers 1-10
+            for (let i = 1; i <= 10; i++) {
+                const number = i.toString();
+                const card = createLetterCard(number, 'numbers');
+                numbersContainer.appendChild(card);
+            }
         }
         
         function createLetterCard(letter, type) {
             const card = document.createElement('div');
-            const isFirst = (type === 'uppercase' && letter === 'A') || (type === 'lowercase' && letter === 'a');
+            const isFirst = (type === 'uppercase' && letter === 'A') || (type === 'lowercase' && letter === 'a') || (type === 'numbers' && letter === '1');
             
             card.className = `letter-card bg-gradient-to-br from-orange-100 to-orange-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-orange-400 transition-all duration-200 text-center ${isFirst ? 'active border-orange-400' : ''}`;
             card.setAttribute('data-letter', letter);
             card.setAttribute('data-letter-type', type);
             
+            // Different styling for numbers
+            const fontStyle = type === 'numbers' ? 
+                "font-family: 'Arial', 'Helvetica', sans-serif; font-weight: bold;" : 
+                "font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Print', 'Comic Sans MS', cursive; " + (type === 'uppercase' ? 'text-transform: uppercase;' : '');
+            
             card.innerHTML = `
-                <div class="text-2xl sm:text-3xl font-medium text-orange-700" style="font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Print', 'Comic Sans MS', cursive; text-transform: uppercase;">${letter}</div>
+                <div class="text-2xl sm:text-3xl font-medium text-orange-700" style="${fontStyle}">${letter}</div>
             `;
             
             return card;
@@ -315,27 +336,39 @@
         // Tab switching
         const tabUppercase = document.getElementById('tab-uppercase');
         const tabLowercase = document.getElementById('tab-lowercase');
+        const tabNumbers = document.getElementById('tab-numbers');
         const uppercaseCards = document.getElementById('uppercase-cards');
         const lowercaseCards = document.getElementById('lowercase-cards');
+        const numbersCards = document.getElementById('numbers-cards');
+        
+        function switchTab(activeTab, activeContainer) {
+            // Reset all tabs
+            [tabUppercase, tabLowercase, tabNumbers].forEach(tab => {
+                tab.classList.remove('active', 'bg-orange-500', 'text-white');
+                tab.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            // Reset all containers
+            [uppercaseCards, lowercaseCards, numbersCards].forEach(container => {
+                container.classList.add('hidden');
+            });
+            
+            // Activate selected tab and container
+            activeTab.classList.add('active', 'bg-orange-500', 'text-white');
+            activeTab.classList.remove('bg-gray-200', 'text-gray-700');
+            activeContainer.classList.remove('hidden');
+        }
         
         tabUppercase.addEventListener('click', () => {
-            tabUppercase.classList.add('active', 'bg-orange-500', 'text-white');
-            tabUppercase.classList.remove('bg-gray-200', 'text-gray-700');
-            tabLowercase.classList.remove('active', 'bg-orange-500', 'text-white');
-            tabLowercase.classList.add('bg-gray-200', 'text-gray-700');
-            
-            uppercaseCards.classList.remove('hidden');
-            lowercaseCards.classList.add('hidden');
+            switchTab(tabUppercase, uppercaseCards);
         });
         
         tabLowercase.addEventListener('click', () => {
-            tabLowercase.classList.add('active', 'bg-orange-500', 'text-white');
-            tabLowercase.classList.remove('bg-gray-200', 'text-gray-700');
-            tabUppercase.classList.remove('active', 'bg-orange-500', 'text-white');
-            tabUppercase.classList.add('bg-gray-200', 'text-gray-700');
-            
-            lowercaseCards.classList.remove('hidden');
-            uppercaseCards.classList.add('hidden');
+            switchTab(tabLowercase, lowercaseCards);
+        });
+        
+        tabNumbers.addEventListener('click', () => {
+            switchTab(tabNumbers, numbersCards);
         });
 
         // Letter card selection
@@ -346,7 +379,11 @@
                 const letterType = card.dataset.letterType;
                 
                 // Update active state within current tab
-                const currentContainer = letterType === 'uppercase' ? uppercaseCards : lowercaseCards;
+                let currentContainer;
+                if (letterType === 'uppercase') currentContainer = uppercaseCards;
+                else if (letterType === 'lowercase') currentContainer = lowercaseCards;
+                else if (letterType === 'numbers') currentContainer = numbersCards;
+                
                 currentContainer.querySelectorAll('.letter-card').forEach(btn => {
                     btn.classList.remove('active', 'border-orange-400');
                     btn.classList.add('border-transparent');
@@ -357,12 +394,12 @@
                 card.classList.remove('border-transparent');
                 
                 // Generate dashed letter pattern
-                generateLetterPattern(letter);
+                generateLetterPattern(letter, letterType);
             }
         });
         
         // Generate dashed letter pattern function
-        function generateLetterPattern(letter) {
+        function generateLetterPattern(letter, letterType) {
             const overlay = document.getElementById('letter-pattern-overlay');
             if (!overlay) return;
             
@@ -378,19 +415,29 @@
             const textElement = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             textElement.setAttribute('x', '600');
             textElement.setAttribute('y', '320');
-            textElement.setAttribute('font-family', 'Brush Script MT, Lucida Handwriting, Segoe Print, Comic Sans MS, cursive');
-            textElement.setAttribute('font-size', '280');
-            textElement.setAttribute('font-weight', 'normal');
+            
+            // Different font styling for numbers vs letters
+            if (letterType === 'numbers') {
+                textElement.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+                textElement.setAttribute('font-weight', 'bold');
+            } else {
+                textElement.setAttribute('font-family', 'Brush Script MT, Lucida Handwriting, Segoe Print, Comic Sans MS, cursive');
+                textElement.setAttribute('font-weight', 'normal');
+            }
+            
+            // Increased font size from 280 to 380 for better visibility
+            textElement.setAttribute('font-size', '380');
             textElement.setAttribute('text-anchor', 'middle');
             textElement.setAttribute('dominant-baseline', 'middle');
             textElement.setAttribute('fill', '#9ca3af');
             textElement.setAttribute('stroke', '#6b7280');
-            textElement.setAttribute('stroke-width', '3');
-            textElement.setAttribute('stroke-dasharray', '15,10');
+            textElement.setAttribute('stroke-width', '4'); // Slightly thicker stroke for better visibility
+            textElement.setAttribute('stroke-dasharray', '20,12'); // Larger dashes for better visibility
             textElement.setAttribute('stroke-linecap', 'round');
             textElement.setAttribute('font-style', 'normal');
-            // Convert to uppercase for capital letters
-            textElement.textContent = letter.toUpperCase();
+            
+            // Keep original case for the letter
+            textElement.textContent = letter;
             
             svg.appendChild(textElement);
             overlay.appendChild(svg);
@@ -557,7 +604,7 @@
         
         // Initialize default pattern
         setTimeout(() => {
-            generateLetterPattern('A');
+            generateLetterPattern('A', 'uppercase');
         }, 100);
     </script>
 </body>

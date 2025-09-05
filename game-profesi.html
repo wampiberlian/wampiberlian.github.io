@@ -109,6 +109,17 @@
                 <div class="mt-4 bg-yellow-100 border border-yellow-300 rounded-lg p-3">
                     <p class="text-yellow-800 font-semibold text-sm">💡 Setiap profesi hanya 100 bintang!</p>
                 </div>
+                
+                <!-- Progress indicator -->
+                <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-800 font-semibold text-sm">Progress Koleksi:</span>
+                        <span id="collection-progress" class="text-blue-800 font-bold text-sm">0/15</span>
+                    </div>
+                    <div class="w-full bg-blue-200 rounded-full h-2 mt-2">
+                        <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Profession Grid -->
@@ -334,6 +345,21 @@
                     </button>
                 </div>
             </div>
+            
+            <!-- Collection Complete Modal -->
+            <div id="completion-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+                    <div class="text-6xl mb-4">🏆</div>
+                    <h3 class="text-xl font-bold mb-2 text-yellow-600">Koleksi Lengkap!</h3>
+                    <p class="text-gray-600 mb-4">Selamat! Kamu telah mengkoleksi semua profesi! Kamu adalah seorang kolektor sejati!</p>
+                    <div class="bg-yellow-100 border border-yellow-300 rounded-lg p-3 mb-4">
+                        <p class="text-yellow-800 font-bold text-sm">🎁 Bonus: +500 Bintang!</p>
+                    </div>
+                    <button id="close-completion" class="bg-yellow-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-yellow-600">
+                        Tutup
+                    </button>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -403,13 +429,32 @@
                     button.classList.remove('purchased-btn');
                 }
             });
+            
+            // Update progress indicator
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const totalProfessions = document.querySelectorAll('.profession-card').length;
+            const purchasedCount = purchasedProfessions.length;
+            const progressPercentage = (purchasedCount / totalProfessions) * 100;
+            
+            document.getElementById('collection-progress').textContent = `${purchasedCount}/${totalProfessions}`;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+            
+            // Show celebration message if all professions are collected
+            if (purchasedCount === totalProfessions && purchasedCount > 0) {
+                showCompletionModal();
+            }
         }
 
         // Purchase functionality
         let currentProfession = null;
+        let hasShownCompletionModal = JSON.parse(localStorage.getItem('hasShownCompletionModal')) || false;
         const purchaseModal = document.getElementById('purchase-modal');
         const successModal = document.getElementById('success-modal');
         const insufficientModal = document.getElementById('insufficient-modal');
+        const completionModal = document.getElementById('completion-modal');
 
         document.addEventListener('click', (e) => {
             if (e.target.matches('.purchase-btn') && !e.target.disabled) {
@@ -483,9 +528,25 @@
         document.getElementById('close-insufficient').addEventListener('click', () => {
             insufficientModal.classList.add('hidden');
         });
+        
+        document.getElementById('close-completion').addEventListener('click', () => {
+            completionModal.classList.add('hidden');
+        });
+        
+        function showCompletionModal() {
+            if (!hasShownCompletionModal) {
+                // Give bonus stars for completing collection
+                starCount += 500;
+                hasShownCompletionModal = true;
+                localStorage.setItem('hasShownCompletionModal', JSON.stringify(hasShownCompletionModal));
+                saveProfessionData();
+                updateStarDisplay();
+                completionModal.classList.remove('hidden');
+            }
+        }
 
         // Close modals on backdrop click
-        [purchaseModal, successModal, insufficientModal].forEach(modal => {
+        [purchaseModal, successModal, insufficientModal, completionModal].forEach(modal => {
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.classList.add('hidden');
