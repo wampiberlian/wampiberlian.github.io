@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Avatar - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .avatar-card { transition: all 0.3s ease; min-height: 180px; }
+        .avatar-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .avatar-image { width: 70px; height: 70px; font-size: 2.5rem; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3); }
+        .insufficient-stars { opacity: 0.7; }
+        .star-price { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; padding: 0.4rem 0.8rem; border-radius: 15px; font-weight: bold; }
+        .select-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); transition: all 0.3s ease; }
+        .current-avatar-display { width: 100px; height: 100px; font-size: 4rem; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3); }
+        @media (max-width: 640px) { .avatar-card { min-height: 160px; } .avatar-image { width: 55px; height: 55px; font-size: 2rem; } .current-avatar-display { width: 80px; height: 80px; font-size: 3rem; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-white hover:text-blue-200 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold truncate px-2">👤 Koleksi Avatar</h1>
+                <div class="flex items-center gap-2">
+                    <div class="bg-yellow-400 border border-yellow-500 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                        <span id="star-count" class="font-bold text-yellow-800 text-sm">0</span>
+                        <span class="text-sm">⭐</span>
+                    </div>
+                    
+                    <!-- Burger Menu Button -->
+                    <button id="burger-menu-btn" class="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 border border-white border-opacity-30 rounded-full transition-all duration-200" title="Menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Current Avatar Section -->
+        <div class="p-4 sm:p-6 bg-gradient-to-br from-blue-50 to-purple-50 border-b">
+            <div class="text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Avatar Saat Ini</h2>
+                <div class="current-avatar-display text-white mb-3" id="current-avatar-display">👤</div>
+                <p class="text-gray-600 text-sm sm:text-base" id="current-avatar-name">Avatar Default</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="p-3 sm:p-6 overflow-y-auto max-h-[calc(85vh-200px)]">
+            <div class="text-center mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2">🎨 Pilih Avatar Baru</h2>
+                <p class="text-gray-600 text-sm sm:text-base">Pilih avatar favoritmu! Setiap avatar hanya 50 bintang.</p>
+            </div>
+
+            <!-- Female Avatars Section -->
+            <div class="mb-8">
+                <h3 class="text-lg sm:text-xl font-bold text-pink-600 mb-4">👩 Avatar Perempuan</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4" id="female-avatars">
+                    <!-- Female avatars will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Male Avatars Section -->
+            <div class="mb-6">
+                <h3 class="text-lg sm:text-xl font-bold text-blue-600 mb-4">👨 Avatar Laki-laki</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4" id="male-avatars">
+                    <!-- Male avatars will be generated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Burger Menu Dropdown -->
+    <div id="burger-dropdown" class="absolute top-20 right-4 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 hidden min-w-48 overflow-hidden">
+        <div class="py-2">
+            <button id="about-me-btn" class="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="font-medium">About Me</span>
+            </button>
+            <div class="border-t border-gray-100 mx-2"></div>
+            <button id="logout-menu-btn" class="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span class="font-medium">Keluar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- About Me Modal -->
+    <div id="about-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 w-full max-w-md transform transition-all duration-300 scale-95">
+            <!-- Modal Header -->
+            <div class="text-center mb-6">
+                <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">About Me</h3>
+            </div>
+
+            <!-- About Content -->
+            <div class="text-center mb-6">
+                <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl p-4 mb-4">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">📚 BERLIAN</h4>
+                    <p class="text-sm text-blue-600 font-medium mb-3">BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
+                    <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                        Aplikasi edukatif yang dirancang khusus untuk membantu anak-anak belajar membaca dan menulis dengan cara yang menyenangkan dan interaktif.
+                    </p>
+                    <div class="bg-white rounded-lg p-3 border border-blue-200">
+                        <p class="text-xs text-gray-500 mb-1">Dikembangkan oleh:</p>
+                        <p class="font-semibold text-blue-600">Fudak Winduko</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <div class="text-green-600 text-xl mb-1">📖</div>
+                        <p class="text-xs font-semibold text-green-800">Membaca</p>
+                        <p class="text-xs text-green-600">Cerita Interaktif</p>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                        <div class="text-orange-600 text-xl mb-1">✏️</div>
+                        <p class="text-xs font-semibold text-orange-800">Menulis</p>
+                        <p class="text-xs text-orange-600">Latihan Huruf</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                        <div class="text-purple-600 text-xl mb-1">🎮</div>
+                        <p class="text-xs font-semibold text-purple-800">Bermain</p>
+                        <p class="text-xs text-purple-600">Game Edukatif</p>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                        <div class="text-yellow-600 text-xl mb-1">⭐</div>
+                        <p class="text-xs font-semibold text-yellow-800">Reward</p>
+                        <p class="text-xs text-yellow-600">Sistem Bintang</p>
+                    </div>
+                </div>
+                
+                <div class="text-xs text-gray-500">
+                    Version 1.0 • 2025
+                </div>
+            </div>
+
+            <!-- Modal Actions -->
+            <div class="flex justify-center">
+                <button id="about-close-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg">
+                    <span class="text-sm">Tutup</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logout-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 w-full max-w-sm sm:max-w-md transform transition-all duration-300 scale-95">
+            <!-- Modal Header -->
+            <div class="text-center mb-6">
+                <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Konfirmasi Keluar</h3>
+                <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+                    Apakah Anda yakin ingin keluar dari aplikasi?
+                    <br><span class="text-green-600 font-medium">Data Anda akan disimpan untuk login berikutnya.</span>
+                </p>
+            </div>
+
+            <!-- Modal Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <button id="logout-cancel-btn" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+                    <span class="text-sm sm:text-base">Tidak, Tetap Di Sini</span>
+                </button>
+                <button id="logout-confirm-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg">
+                    <span class="text-sm sm:text-base">Ya, Keluar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+            <div class="text-4xl mb-4" id="modal-avatar">👤</div>
+            <h3 class="text-xl font-bold mb-2" id="modal-avatar-name">Avatar</h3>
+            <p class="text-gray-600 mb-4">Apakah kamu yakin ingin membeli avatar ini?</p>
+            <div class="flex gap-3">
+                <button id="confirm-selection" class="flex-1 bg-green-500 text-white py-3 rounded-lg font-bold">Beli (50 ⭐)</button>
+                <button id="cancel-selection" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-bold">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-xl font-bold mb-2 text-green-600">Beli Avatar Sukses!</h3>
+            <p class="text-gray-600 mb-4">Avatar berhasil dibeli dan telah menjadi avatar utamamu!</p>
+            <button id="close-success" class="bg-green-500 text-white px-6 py-3 rounded-lg font-bold">Tutup</button>
+        </div>
+    </div>
+
+    <div id="insufficient-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+            <div class="text-6xl mb-4">😔</div>
+            <h3 class="text-xl font-bold mb-2 text-red-600">Poin Tidak Mencukupi!</h3>
+            <p class="text-gray-600 mb-4">Kamu membutuhkan 50 bintang untuk membeli avatar ini. Kumpulkan lebih banyak bintang!</p>
+            <button id="close-insufficient" class="bg-red-500 text-white px-6 py-3 rounded-lg font-bold">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // Avatar data
+        const femaleAvatars = [
+            {emoji: '👧', name: 'Gadis Kecil'}, {emoji: '👩', name: 'Wanita Dewasa'}, {emoji: '👩‍💼', name: 'Pekerja Wanita'},
+            {emoji: '👩‍🎓', name: 'Mahasiswa'}, {emoji: '👩‍⚕️', name: 'Dokter Wanita'}, {emoji: '👩‍🏫', name: 'Guru Wanita'},
+            {emoji: '👩‍🎨', name: 'Seniman Wanita'}, {emoji: '👩‍💻', name: 'Programmer'}, {emoji: '👩‍🍳', name: 'Chef Wanita'},
+            {emoji: '👩‍✈️', name: 'Pilot Wanita'}, {emoji: '🧕', name: 'Wanita Berjilbab'}, {emoji: '👸', name: 'Putri'}
+        ];
+        
+        const maleAvatars = [
+            {emoji: '👦', name: 'Anak Laki-laki'}, {emoji: '👨', name: 'Pria Dewasa'}, {emoji: '👨‍💼', name: 'Pekerja Pria'},
+            {emoji: '👨‍🎓', name: 'Mahasiswa Pria'}, {emoji: '👨‍⚕️', name: 'Dokter Pria'}, {emoji: '👨‍🏫', name: 'Guru Pria'},
+            {emoji: '👨‍🎨', name: 'Seniman Pria'}, {emoji: '👨‍💻', name: 'Programmer Pria'}, {emoji: '👨‍🍳', name: 'Chef Pria'},
+            {emoji: '👨‍✈️', name: 'Pilot Pria'}, {emoji: '👨‍🚒', name: 'Pemadam Kebakaran'}, {emoji: '👮‍♂️', name: 'Polisi'}, {emoji: '🤴', name: 'Pangeran'}
+        ];
+
+        // State management
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        let currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+        let selectedAvatar = null;
+
+        // DOM elements
+        const starCountDisplay = document.getElementById('star-count');
+        const currentAvatarDisplay = document.getElementById('current-avatar-display');
+        const currentAvatarName = document.getElementById('current-avatar-name');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const successModal = document.getElementById('success-modal');
+        const insufficientModal = document.getElementById('insufficient-modal');
+
+        // Functions
+        function updateDisplays() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+            currentAvatarDisplay.textContent = currentAvatar.emoji;
+            currentAvatarName.textContent = currentAvatar.name;
+        }
+
+        function saveData() {
+            localStorage.setItem('starCount', starCount);
+            localStorage.setItem('currentAvatar', JSON.stringify(currentAvatar));
+            
+            // Also update persistent storage
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+            if (userInfo && userInfo.userKey) {
+                const persistentData = {
+                    userInfo: userInfo,
+                    starCount: starCount,
+                    currentAvatar: currentAvatar,
+                    lastLogin: new Date().toISOString()
+                };
+                localStorage.setItem(`userData_${userInfo.userKey}`, JSON.stringify(persistentData));
+            }
+        }
+
+        function createAvatarCard(avatar) {
+            const card = document.createElement('div');
+            card.className = 'avatar-card bg-white rounded-xl p-3 border-2 border-gray-200 shadow-lg';
+            card.dataset.avatar = avatar.emoji;
+            card.dataset.name = avatar.name;
+            card.dataset.price = '50';
+            
+            const canAfford = starCount >= 50;
+            const buttonText = canAfford ? 'Pilih' : 'Beli Avatar';
+            
+            card.innerHTML = `
+                <div class="avatar-image text-white">${avatar.emoji}</div>
+                <div class="text-center mt-2">
+                    <h4 class="font-bold text-xs text-gray-800">${avatar.name}</h4>
+                    <div class="star-price text-xs mt-2">50 ⭐</div>
+                    <button class="select-btn w-full mt-2 text-white px-2 py-1 rounded-lg text-xs font-bold">
+                        ${buttonText}
+                    </button>
+                </div>
+            `;
+            
+            if (!canAfford) card.classList.add('insufficient-stars');
+            return card;
+        }
+
+        function renderAvatars() {
+            const femaleContainer = document.getElementById('female-avatars');
+            const maleContainer = document.getElementById('male-avatars');
+            
+            femaleContainer.innerHTML = '';
+            maleContainer.innerHTML = '';
+            
+            femaleAvatars.forEach(avatar => femaleContainer.appendChild(createAvatarCard(avatar)));
+            maleAvatars.forEach(avatar => maleContainer.appendChild(createAvatarCard(avatar)));
+        }
+
+        function selectAvatar(card) {
+            const price = parseInt(card.dataset.price);
+            if (starCount < price) {
+                insufficientModal.classList.remove('hidden');
+                return;
+            }
+            
+            selectedAvatar = {
+                emoji: card.dataset.avatar,
+                name: card.dataset.name,
+                price: price
+            };
+            
+            document.getElementById('modal-avatar').textContent = selectedAvatar.emoji;
+            document.getElementById('modal-avatar-name').textContent = selectedAvatar.name;
+            confirmationModal.classList.remove('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('back-button').addEventListener('click', () => window.location.href = 'index.html');
+
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('.select-btn')) {
+                selectAvatar(e.target.closest('.avatar-card'));
+            }
+        });
+
+        document.getElementById('confirm-selection').addEventListener('click', () => {
+            if (selectedAvatar && starCount >= selectedAvatar.price) {
+                starCount -= selectedAvatar.price;
+                currentAvatar = {emoji: selectedAvatar.emoji, name: selectedAvatar.name};
+                saveData();
+                updateDisplays();
+                renderAvatars();
+                confirmationModal.classList.add('hidden');
+                successModal.classList.remove('hidden');
+                selectedAvatar = null;
+            }
+        });
+
+        document.getElementById('cancel-selection').addEventListener('click', () => {
+            confirmationModal.classList.add('hidden');
+            selectedAvatar = null;
+        });
+
+        document.getElementById('close-success').addEventListener('click', () => {
+            successModal.classList.add('hidden');
+        });
+
+        document.getElementById('close-insufficient').addEventListener('click', () => {
+            insufficientModal.classList.add('hidden');
+        });
+
+        // Close modals on backdrop click
+        [confirmationModal, successModal, insufficientModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    selectedAvatar = null;
+                }
+            });
+        });
+
+        // Initialize
+        updateDisplays();
+        renderAvatars();
+
+        // Burger menu functionality
+        const burgerMenuBtn = document.getElementById('burger-menu-btn');
+        const burgerDropdown = document.getElementById('burger-dropdown');
+        const aboutMeBtn = document.getElementById('about-me-btn');
+        const logoutMenuBtn = document.getElementById('logout-menu-btn');
+        const aboutModal = document.getElementById('about-modal');
+        const aboutCloseBtn = document.getElementById('about-close-btn');
+        const logoutModal = document.getElementById('logout-modal');
+        const logoutCancelBtn = document.getElementById('logout-cancel-btn');
+        const logoutConfirmBtn = document.getElementById('logout-confirm-btn');
+
+        // Burger menu functions
+        function showBurgerDropdown() {
+            burgerDropdown.classList.remove('hidden');
+        }
+
+        function hideBurgerDropdown() {
+            burgerDropdown.classList.add('hidden');
+        }
+
+        // About modal functions
+        function showAboutModal() {
+            const modalContent = aboutModal.querySelector('div');
+            aboutModal.classList.remove('hidden');
+            
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideAboutModal() {
+            const modalContent = aboutModal.querySelector('div');
+            
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                aboutModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 200);
+        }
+
+        // Logout modal functions
+        function showLogoutModal() {
+            const modalContent = logoutModal.querySelector('div');
+            logoutModal.classList.remove('hidden');
+            
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLogoutModal() {
+            const modalContent = logoutModal.querySelector('div');
+            
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                logoutModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 200);
+        }
+
+        function handleLogout() {
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+            if (userInfo && userInfo.userKey) {
+                const currentStarCount = parseInt(localStorage.getItem('starCount')) || 0;
+                const currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                const purchasedProfessions = JSON.parse(localStorage.getItem('purchasedProfessions')) || [];
+                
+                const persistentData = {
+                    userInfo: userInfo,
+                    starCount: currentStarCount,
+                    currentAvatar: currentAvatar,
+                    purchasedProfessions: purchasedProfessions,
+                    lastLogin: new Date().toISOString()
+                };
+                localStorage.setItem(`userData_${userInfo.userKey}`, JSON.stringify(persistentData));
+            }
+            
+            localStorage.removeItem('userInfo');
+            localStorage.removeItem('starCount');
+            localStorage.removeItem('currentAvatar');
+            localStorage.removeItem('purchasedProfessions');
+            
+            window.location.href = 'login.html';
+        }
+
+        // Burger menu event listeners
+        if (burgerMenuBtn) {
+            burgerMenuBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (burgerDropdown.classList.contains('hidden')) {
+                    showBurgerDropdown();
+                } else {
+                    hideBurgerDropdown();
+                }
+            });
+        }
+
+        if (aboutMeBtn) {
+            aboutMeBtn.addEventListener('click', function() {
+                hideBurgerDropdown();
+                showAboutModal();
+            });
+        }
+
+        if (logoutMenuBtn) {
+            logoutMenuBtn.addEventListener('click', function() {
+                hideBurgerDropdown();
+                showLogoutModal();
+            });
+        }
+
+        if (aboutCloseBtn) {
+            aboutCloseBtn.addEventListener('click', function() {
+                hideAboutModal();
+            });
+        }
+
+        if (logoutCancelBtn) {
+            logoutCancelBtn.addEventListener('click', function() {
+                hideLogoutModal();
+            });
+        }
+
+        if (logoutConfirmBtn) {
+            logoutConfirmBtn.addEventListener('click', function() {
+                hideLogoutModal();
+                handleLogout();
+            });
+        }
+
+        // Close dropdowns/modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (burgerMenuBtn && !burgerMenuBtn.contains(e.target) && !burgerDropdown.contains(e.target)) {
+                hideBurgerDropdown();
+            }
+        });
+
+        if (aboutModal) {
+            aboutModal.addEventListener('click', function(e) {
+                if (e.target === aboutModal) {
+                    hideAboutModal();
+                }
+            });
+        }
+
+        if (logoutModal) {
+            logoutModal.addEventListener('click', function(e) {
+                if (e.target === logoutModal) {
+                    hideLogoutModal();
+                }
+            });
+        }
+
+        // ESC key support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (logoutModal && !logoutModal.classList.contains('hidden')) {
+                    hideLogoutModal();
+                }
+                if (aboutModal && !aboutModal.classList.contains('hidden')) {
+                    hideAboutModal();
+                }
+                if (burgerDropdown && !burgerDropdown.classList.contains('hidden')) {
+                    hideBurgerDropdown();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

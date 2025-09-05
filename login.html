@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERLIAN - BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100 p-4">
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-sm text-center">
+        <!-- Logo -->
+        <div class="mb-6">
+            <img src="https://iili.io/KCOwcZB.png" alt="Logo Belajar Membaca dan Menulis" class="mx-auto rounded-full w-24 h-24 object-contain">
+        </div>
+
+        <!-- Judul -->
+        <h1 class="text-xl font-bold text-gray-800 mb-1">BERLIAN</h1>
+        <p class="text-sm text-gray-600 mb-1">BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
+        <p class="text-sm text-gray-500 mb-6">Kabupaten Madiun</p>
+
+        <!-- Form Login -->
+        <form id="loginForm" class="space-y-4">
+            <!-- Nama Lengkap Input -->
+            <div>
+                <label for="namaLengkap" class="block text-left text-sm font-medium text-gray-700">Nama Lengkap</label>
+                <input type="text" id="namaLengkap" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Masukkan Nama Lengkap Anda" required>
+            </div>
+
+            <!-- Asal Sekolah Input -->
+            <div>
+                <label for="asalSekolah" class="block text-left text-sm font-medium text-gray-700">Asal Sekolah</label>
+                <div class="relative mt-1">
+                    <input type="text" id="asalSekolah" class="block w-full pr-10 px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Masukkan Asal Sekolah Anda" required>
+                </div>
+            </div>
+
+            <!-- Kelas Input -->
+            <div>
+                <label for="kelas" class="block text-left text-sm font-medium text-gray-700">Kelas</label>
+                <input type="text" id="kelas" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Masukkan Kelas Anda" required>
+            </div>
+
+            <!-- Tombol Login -->
+            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                Login
+            </button>
+        </form>
+
+        <!-- Pesan Status -->
+        <div id="statusMessage" class="mt-4 p-3 rounded-md text-sm text-center hidden"></div>
+        
+        <!-- Watermark Footer -->
+        <div class="mt-8 pt-4 border-t border-gray-200 text-center">
+            <p class="text-xs text-gray-400 font-medium mb-1">BERLIAN - BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
+            <p class="text-xs text-gray-500">Created by <span class="font-semibold text-gray-600">Fudak Winduko</span></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const statusMessage = document.getElementById('statusMessage');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const namaLengkap = document.getElementById('namaLengkap').value;
+            const asalSekolah = document.getElementById('asalSekolah').value;
+            const kelas = document.getElementById('kelas').value;
+
+            // URL Google Apps Script Anda (Ganti dengan URL yang sudah Anda deploy)
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbw0mFiqPunqggi3yCd6LVJyugFf55Y3EDPHsjPGcYMt3CxMvBltHRXHCMyIt6jThS4z/exec';
+
+            // Menampilkan pesan loading
+            statusMessage.textContent = 'Mengirim data...';
+            statusMessage.className = 'mt-4 p-3 rounded-md text-sm text-center text-gray-700 bg-gray-100';
+            statusMessage.classList.remove('hidden');
+
+            try {
+                const response = await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Penting untuk menghindari CORS error
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'namaLengkap': namaLengkap,
+                        'asalSekolah': asalSekolah,
+                        'kelas': kelas
+                    })
+                });
+
+                // Respons dari Google Apps Script tidak dapat dibaca karena 'no-cors'
+                // Jadi, kita hanya berasumsi jika fetch tidak gagal
+                if (response) {
+                    // Create unique user identifier
+                    const userKey = `${namaLengkap}_${asalSekolah}_${kelas}`.toLowerCase().replace(/\s+/g, '_');
+                    
+                    // Check if this is a returning user
+                    const existingUserData = localStorage.getItem(`userData_${userKey}`);
+                    let starCount = 0;
+                    let currentAvatar = {emoji: '👤', name: 'Avatar Default'};
+                    let purchasedProfessions = [];
+                    
+                    if (existingUserData) {
+                        // Returning user - restore their data
+                        const userData = JSON.parse(existingUserData);
+                        starCount = userData.starCount || 0;
+                        currentAvatar = userData.currentAvatar || {emoji: '👤', name: 'Avatar Default'};
+                        purchasedProfessions = userData.purchasedProfessions || [];
+                    }
+                    
+                    // Store user information
+                    const userInfo = {
+                        namaLengkap: namaLengkap,
+                        asalSekolah: asalSekolah,
+                        kelas: kelas,
+                        loginDate: new Date().toISOString(),
+                        userKey: userKey
+                    };
+                    
+                    // Store current session data
+                    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                    localStorage.setItem('starCount', starCount.toString());
+                    localStorage.setItem('currentAvatar', JSON.stringify(currentAvatar));
+                    localStorage.setItem('purchasedProfessions', JSON.stringify(purchasedProfessions));
+                    
+                    // Store persistent user data
+                    const persistentData = {
+                        userInfo: userInfo,
+                        starCount: starCount,
+                        currentAvatar: currentAvatar,
+                        purchasedProfessions: purchasedProfessions,
+                        lastLogin: new Date().toISOString()
+                    };
+                    localStorage.setItem(`userData_${userKey}`, JSON.stringify(persistentData));
+                    
+                    statusMessage.textContent = existingUserData ? 
+                        'Selamat datang kembali! Data Anda telah dipulihkan.' : 
+                        'Akun baru berhasil dibuat! Selamat belajar!';
+                    statusMessage.className = 'mt-4 p-3 rounded-md text-sm text-center text-green-700 bg-green-100';
+                    form.reset(); // Reset form setelah berhasil
+                    
+                    // Redirect to main application after successful login
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000); // Wait 2 seconds to show success message
+                } else {
+                    throw new Error('Gagal mengirim data.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                statusMessage.textContent = 'Terjadi kesalahan saat mengirim data. Silakan coba lagi.';
+                statusMessage.className = 'mt-4 p-3 rounded-md text-sm text-center text-red-700 bg-red-100';
+            }
+        });
+    </script>
+</body>
+</html>

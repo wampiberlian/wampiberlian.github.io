@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERLIAN - BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .app-screen::-webkit-scrollbar { width: 8px; }
+        .app-screen::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .app-screen::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        .app-screen::-webkit-scrollbar-thumb:hover { background: #555; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .story-text strong {
+            transition: all 0.2s ease-in-out;
+            background-color: rgba(59, 130, 246, 0.1);
+            border-radius: 4px;
+            padding: 2px 4px;
+        }
+        .story-text .word-highlight {
+            color: #2563eb;
+            background-color: rgba(59, 130, 246, 0.2);
+            border-radius: 4px;
+            padding: 2px 4px;
+            animation: highlightPulse 0.6s ease-in-out;
+        }
+        @keyframes highlightPulse {
+            0% { transform: scale(1); background-color: rgba(59, 130, 246, 0.1); }
+            50% { transform: scale(1.05); background-color: rgba(59, 130, 246, 0.3); }
+            100% { transform: scale(1); background-color: rgba(59, 130, 246, 0.2); }
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin 3s linear infinite; /* 3 detik untuk putaran penuh */
+        }
+        /* Custom scrollbar */
+    </style>
+</head>
+<body class="bg-blue-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- App Container -->
+    <div class="w-full max-w-md md:max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col min-h-[80vh] md:min-h-[700px] lg:min-h-[800px]">
+        
+        <!-- Header -->
+        <header id="app-header" class="p-4 bg-white/80 backdrop-blur-sm border-b border-gray-100 z-10">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="hidden text-gray-600 hover:text-blue-600 p-2 -ml-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <div id="profile-display" class="flex items-center gap-3">
+                    <div id="main-avatar-display" class="w-12 h-12 rounded-full border-2 border-blue-300 bg-blue-100 flex items-center justify-center text-2xl">👤</div>
+                    <div><h1 id="user-name" class="font-bold text-gray-800 text-md">Bintang</h1><p id="user-school" class="text-xs text-gray-500">Level 5</p></div>
+                </div>
+                <h2 id="page-title" class="hidden text-lg font-bold text-gray-800"></h2>
+                <div class="flex items-center gap-2">
+                    <!-- Star Count Display -->
+                    <div class="flex items-center gap-2 bg-yellow-100 border border-yellow-300 rounded-full px-3 py-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                        <span id="star-count" class="font-bold text-yellow-700 text-sm">0</span>
+                    </div>
+                    
+                    <!-- Burger Menu Button -->
+                    <button id="burger-menu-btn" class="flex items-center justify-center w-10 h-10 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-full transition-colors duration-200" title="Menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 app-screen">
+            <!-- PAGE 1: Home Screen -->
+            <div id="page-home" class="page p-6">
+                <h2 id="welcome-message" class="text-2xl font-bold text-gray-800 mb-1">Halo, Bintang Cilik!</h2>
+                <p id="greeting-message" class="text-gray-500 mb-6">Ayo mulai petualanganmu!</p>
+                <div class="space-y-4">
+                    <a href="#" class="menu-card block text-white p-6 rounded-2xl shadow-lg transform transition-transform hover:scale-105 active:scale-100 bg-gradient-to-br from-blue-400 to-blue-600" data-target="page-membaca"><div class="flex items-center gap-4"><div class="bg-white/30 p-3 rounded-xl"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></div><div><h3 class="font-bold text-lg">Petualangan Membaca</h3><p class="text-sm opacity-90">Jelajahi dunia cerita ajaib.</p></div></div></a>
+                    <a href="studio-menulis.html" class="menu-card block text-white p-6 rounded-2xl shadow-lg transform transition-transform hover:scale-105 active:scale-100 bg-gradient-to-br from-green-400 to-green-600"><div class="flex items-center gap-4"><div class="bg-white/30 p-3 rounded-xl"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></div><div><h3 class="font-bold text-lg">Studio Menulis</h3><p class="text-sm opacity-90">Latihan menulis huruf dan kata.</p></div></div></a>
+                    <a href="taman-bermain.html" class="menu-card block text-white p-6 rounded-2xl shadow-lg transform transition-transform hover:scale-105 active:scale-100 bg-gradient-to-br from-yellow-400 to-orange-500"><div class="flex items-center gap-4"><div class="bg-white/30 p-3 rounded-xl"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg></div><div><h3 class="font-bold text-lg">Taman Bermain</h3><p class="text-sm opacity-90">Permainan huruf dan suku kata.</p></div></div></a>
+                </div>
+            </div>
+
+            <!-- PAGE 2: Petualangan Membaca -->
+            <div id="page-membaca" class="page p-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kancil"><img src="https://placehold.co/200x250/3498db/ffffff?text=Kancil" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Kancil Cerdik</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-naga"><img src="https://placehold.co/200x250/e74c3c/ffffff?text=Naga" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Naga Baik Hati</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-awan"><img src="https://placehold.co/200x250/2ecc71/ffffff?text=Awan" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Awan Ajaib</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-robot"><img src="https://placehold.co/200x250/f1c40f/ffffff?text=Robot" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Robot Lucu</p></div>
+                    <!-- Tambahan 20 Kartu Cerita Baru -->
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-peri-hutan"><img src="https://placehold.co/200x250/FFD700/333333?text=Peri+Bunga" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Peri Hutan & Bunga Ajaib</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kupu-ajaib"><img src="https://placehold.co/200x250/87CEEB/333333?text=Kupu-kupu" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Kupu-kupu Pelangi</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-bintang-jatuh"><img src="https://placehold.co/200x250/9370DB/333333?text=Bintang" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Bintang Jatuh Harapan</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kurcaci-emas"><img src="https://placehold.co/200x250/DAA520/333333?text=Kurcaci" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Kurcaci dan Harta Emas</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-petualang-kecil"><img src="https://placehold.co/200x250/4682B4/ffffff?text=Petualang" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Petualang Kecil</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-raja-laut"><img src="https://placehold.co/200x250/4169E1/ffffff?text=Raja+Laut" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Raja Laut yang Bijak</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-burung-langit"><img src="https://placehold.co/200x250/87CEEB/333333?text=Burung" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Burung Langit Biru</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-pulau-misteri"><img src="https://placehold.co/200x250/A52A2A/ffffff?text=Pulau" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Pulau Misteri</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-istana-es"><img src="https://placehold.co/200x250/B0E0E6/333333?text=Istana+Es" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Istana Es Putri Salju</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kebun-sayur"><img src="https://placehold.co/200x250/3CB371/ffffff?text=Kebun+Sayur" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Kebun Sayur Ajaib</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-anak-bulan"><img src="https://placehold.co/200x250/C0C0C0/333333?text=Anak+Bulan" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Anak yang Mencari Bulan</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-boneka-kayu"><img src="https://placehold.co/200x250/8B4513/ffffff?text=Boneka+Kayu" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Boneka Kayu yang Hidup</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kelinci-pintar"><img src="https://placehold.co/200x250/FFA07A/333333?text=Kelinci" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Kelinci Pintar dan Serigala</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-gunung-api"><img src="https://placehold.co/200x250/FF4500/ffffff?text=Gunung+Api" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Petualangan di Gunung Api</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-perahu-kertas"><img src="https://placehold.co/200x250/ADD8E6/333333?text=Perahu+Kertas" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Perahu Kertas Impian</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-monyet-jenaka"><img src="https://placehold.co/200x250/CD853F/ffffff?text=Monyet" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Monyet Jenaka di Hutan</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-pangeran-katak"><img src="https://placehold.co/200x250/98FB98/333333?text=Katak" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Pangeran Katak & Putri</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-topi-ajaib"><img src="https://placehold.co/200x250/FFC0CB/333333?text=Topi" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Topi Ajaib Penyihir</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-kapal-selam"><img src="https://placehold.co/200x250/6A5ACD/ffffff?text=Kapal+Selam" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Petualangan Kapal Selam</p></div>
+                    <div class="book-card text-center cursor-pointer transform hover:scale-105 transition-transform" data-target="page-cerita-misteri-hutan"><img src="https://placehold.co/200x250/5F9EA0/ffffff?text=Hutan" class="rounded-lg shadow-md mb-2 w-full"><p class="font-semibold text-gray-700">Misteri Hutan Rimba</p></div>
+                </div>
+            </div>
+
+            <!-- STORY PAGES -->
+            <div id="page-cerita-kancil" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/3498db/ffffff?text=Kancil+Cerdik" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di tepi hutan, Kancil ingin menyeberang sungai. Buaya-buaya lapar menunggunya. Kancil punya ide cerdik. "Hai Buaya! Aku diperintah Raja untuk menghitung kalian!" katanya. Buaya-buaya pun berbaris. Kancil melompat di punggung mereka sambil berhitung dan selamat sampai seberang.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-blue-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+            <div id="page-cerita-naga" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/e74c3c/ffffff?text=Naga+Baik+Hati" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Naga bernama Nilo tidak suka api. Ia lebih suka merawat bunga. Suatu hari, desa kekeringan. Semua bunga layu. Nilo sedih. Ia terbang ke awan dan menyemburkan uap air dari mulutnya. Hujan pun turun! Bunga-bunga mekar kembali. Semua berterima kasih pada Nilo, si naga baik hati.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-red-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+            <div id="page-cerita-awan" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/2ecc71/ffffff?text=Awan+Ajaib" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Riri suka melihat awan. Suatu sore, sebuah awan turun menjemputnya. Awan itu lembut seperti kapas. Riri naik ke atasnya. Mereka terbang tinggi, melihat kota jadi kecil. Riri tertawa gembira. Awan ajaib itu adalah teman barunya. Mereka berjanji akan berpetualangan lagi besok.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-green-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+            <div id="page-cerita-robot" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/f1c40f/ffffff?text=Robot+Lucu" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Bobi adalah robot yang bisa menari. Tapi ia tidak punya teman. Suatu hari, seekor kucing kecil tersesat. Bobi merawatnya. Ia menari untuk menghibur si kucing. Kucing itu mengeong senang. Sejak saat itu, Bobi si robot lucu tidak pernah kesepian lagi. Ia punya teman terbaik.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tambahan 20 STORY PAGES Baru -->
+            <div id="page-cerita-peri-hutan" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/FFD700/333333?text=Peri+Hutan" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di dalam hutan yang rimbun, hiduplah seorang peri kecil bernama Lily. Ia memiliki kekuatan untuk membuat bunga-bunga layu mekar kembali. Suatu hari, ia menemukan bunga ajaib yang bisa berbicara, dan bersama-sama mereka memulai petualangan untuk menyelamatkan hutan dari sihir gelap.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-kupu-ajaib" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/87CEEB/333333?text=Kupu-kupu+Pelangi" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Ada seekor kupu-kupu dengan sayap seindah pelangi. Setiap kali ia terbang, warna-warni pelangi akan mengikuti jejaknya. Kupu-kupu ini suka membantu anak-anak menemukan jalan pulang saat mereka tersesat di taman bunga.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-bintang-jatuh" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/9370DB/333333?text=Bintang+Jatuh" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Malam itu, Bintang kecil jatuh dari langit. Ia bukan sembarang bintang, ia adalah Bintang Harapan. Siapa pun yang menemukan Bintang Harapan akan terkabul keinginannya. Seorang anak kecil menemukannya dan berharap semua anak di dunia selalu bahagia.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-kurcaci-emas" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/DAA520/333333?text=Kurcaci+Emas" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di bawah gunung, hiduplah kurcaci bernama Glim. Ia menemukan peta harta karun emas kuno. Bersama teman-temannya, Glim bertualang melewati gua-gua gelap dan teka-teki kuno untuk menemukan harta karun yang legendaris.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-petualang-kecil" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/4682B4/ffffff?text=Petualang+Kecil" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Leo adalah seorang petualang cilik yang selalu ingin tahu. Dengan ransel kecilnya, ia menjelajahi hutan di belakang rumahnya. Setiap hari ia menemukan hal baru, dari serangga aneh hingga jejak kaki hewan misterius. Hutan adalah taman bermain terbesarnya.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-raja-laut" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/4169E1/ffffff?text=Raja+Laut" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di dasar samudra biru, hiduplah Raja Laut yang bijaksana. Ia memerintah semua makhluk laut dengan adil. Suatu ketika, badai besar mengancam, dan Raja Laut harus mencari cara untuk melindungi kerajaan dan penduduknya.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-burung-langit" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/87CEEB/333333?text=Burung+Langit" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Burung kecil dengan bulu sebiru langit. Ia bisa terbang lebih tinggi dari awan mana pun. Setiap pagi, ia menyanyikan lagu terindah untuk menyambut matahari dan membangunkan dunia dengan kebahagiaan.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-pulau-misteri" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/A52A2A/ffffff?text=Pulau+Misteri" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di tengah laut yang luas, tersembunyi sebuah pulau misterius. Konon, di pulau itu ada harta karun tersembunyi dan makhluk-makhluk aneh. Sekelompok anak pemberani memutuskan untuk menjelajahi pulau itu dan mengungkap rahasianya.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-istana-es" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/B0E0E6/333333?text=Istana+Es" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di puncak gunung es yang tinggi, berdirilah istana es yang megah. Putri Salju tinggal di sana bersama teman-teman hewannya. Istana itu bersinar terang di bawah sinar bulan, penuh dengan keajaiban dan sihir dingin.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-kebun-sayur" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/3CB371/ffffff?text=Kebun+Sayur" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Petani tua memiliki kebun sayur yang ajaib. Setiap sayuran di sana bisa berbicara dan bercerita. Suatu hari, labu tua menceritakan rahasia tentang bagaimana membuat kebun itu selalu subur dan hasil panen melimpah.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-anak-bulan" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/C0C0C0/333333?text=Anak+Mencari+Bulan" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Seorang anak bernama Luna sangat suka melihat bulan. Setiap malam, ia mencoba meraihnya. Suatu malam, ia bertemu kunang-kunang yang membantunya terbang tinggi, mendekati bulan, dan menemukan bahwa bulan lebih indah dari dekat.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-boneka-kayu" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/8B4513/ffffff?text=Boneka+Kayu" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di toko mainan tua, ada boneka kayu yang tiba-tiba hidup. Namanya Pino. Ia ingin sekali menjadi anak sungguhan. Dengan bantuan seorang peri, Pino harus membuktikan bahwa ia punya hati yang baik untuk menjadi anak manusia.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-kelinci-pintar" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/FFA07A/333333?text=Kelinci+Pintar" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Kelinci bernama Kiki adalah kelinci terpintar di hutan. Ia selalu berhasil mengelabui Serigala yang lapar. Suatu hari, Serigala membuat perangkap yang sangat licik, tapi Kiki punya ide yang lebih cerdik lagi.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-gunung-api" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/FF4500/ffffff?text=Gunung+Api+Meletus" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Dua sahabat, Adi dan Bima, memutuskan untuk mendaki gunung api yang aktif. Mereka bertemu naga ramah yang menjaga harta karun di puncaknya. Bersama, mereka belajar tentang keberanian dan pentingnya menjaga alam.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-perahu-kertas" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/ADD8E6/333333?text=Perahu+Kertas" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Seorang anak kecil membuat perahu kertas dan memimpikan petualangan besar. Perahu kertas itu hidup dan membawanya mengarungi sungai, danau, hingga lautan luas. Ia melihat banyak tempat indah dan bertemu teman-teman baru.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-monyet-jenaka" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/CD853F/ffffff?text=Monyet+Jenaka" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Monyet bernama Koko selalu membuat semua hewan hutan tertawa dengan tingkah jenakanya. Suatu hari, ia menemukan pisang ajaib yang bisa membuat siapa saja menari. Hutan pun menjadi tempat pesta yang tak terlupakan.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-pangeran-katak" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/98FB98/333333?text=Pangeran+Katak" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Seorang putri cantik tidak sengaja menjatuhkan bola emasnya ke sumur. Seekor katak muncul dan berjanji akan mengambilnya jika sang putri mau menciumnya. Katak itu pun berubah menjadi pangeran tampan.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-topi-ajaib" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/FFC0CB/333333?text=Topi+Ajaib" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Seorang penyihir tua yang baik hati memiliki topi ajaib. Topi itu bisa mengeluarkan benda apa saja yang ia inginkan. Suatu hari, topinya dicuri, dan penyihir itu harus mencari cara untuk mendapatkannya kembali.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-kapal-selam" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/6A5ACD/ffffff?text=Kapal+Selam+Air" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Kapten Nemo dan awak kapalnya memulai petualangan di bawah laut dengan kapal selam canggih mereka. Mereka menemukan kota bawah laut yang hilang, bertemu makhluk-makhluk laut raksasa, dan mengungkap misteri samudra.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-cerita-misteri-hutan" class="page p-6 text-center md:flex md:items-center md:gap-8 md:text-left">
+                <img src="https://placehold.co/300x200/5F9EA0/ffffff?text=Misteri+Hutan" class="rounded-xl shadow-lg mx-auto mb-6 md:mb-0 md:flex-shrink-0 md:max-w-xs">
+                <div class="md:flex-grow">
+                    <p class="story-text text-2xl text-gray-700 leading-relaxed mb-6">Di jantung hutan rimba, ada misteri yang belum terpecahkan. Sebuah cahaya aneh sering muncul di malam hari. Seorang anak pemberani memutuskan untuk mencari tahu apa yang sebenarnya terjadi di hutan itu.</p>
+                    <div class="flex flex-col gap-4 items-center
+                                        justify-center sm:flex-row md:justify-start">
+                      <div class="gemini-loader hidden flex justify-center items-center mb-2">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="animate-spin-slow"><rect x="6" y="10" width="12" height="28" rx="3" fill="#38bdf8"/><rect x="30" y="10" width="12" height="28" rx="3" fill="#fbbf24"/><rect x="18" y="10" width="12" height="28" rx="3" fill="#fff" stroke="#0ea5e9" stroke-width="2"/></svg>
+                        <span class="ml-2 text-sky-600 font-bold animate-pulse">Gemini sedang membaca...</span>
+                      </div>
+                      <button class="speak-button bg-yellow-500 text-white font-bold py-3 px-6 rounded-full">Dengarkan Cerita</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Pages (placeholders) -->
+            <div id="page-menulis" class="page p-6">...</div>
+            <div id="page-bermain" class="page p-6">...</div>
+            <div id="page-pet" class="page p-6">...</div>
+            <div id="page-rewards" class="page p-6">...</div>
+        </main>
+
+        <!-- Burger Menu Dropdown -->
+        <div id="burger-dropdown" class="absolute top-20 right-4 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 hidden min-w-48 overflow-hidden">
+            <div class="py-2">
+                <button id="about-me-btn" class="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="font-medium">About Me</span>
+                </button>
+                <div class="border-t border-gray-100 mx-2"></div>
+                <button id="logout-menu-btn" class="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span class="font-medium">Keluar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- About Me Modal -->
+        <div id="about-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 w-full max-w-md transform transition-all duration-300 scale-95">
+                <!-- Modal Header -->
+                <div class="text-center mb-6">
+                    <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">About Me</h3>
+                </div>
+
+                <!-- About Content -->
+                <div class="text-center mb-6">
+                    <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl p-4 mb-4">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2">📚 BERLIAN</h4>
+                    <p class="text-sm text-blue-600 font-medium mb-3">BELAJAR RAJIN LINCAH MEMBACA DAN MENULIS</p>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                            Aplikasi edukatif yang dirancang khusus untuk membantu anak-anak belajar membaca dan menulis dengan cara yang menyenangkan dan interaktif.
+                        </p>
+                        <div class="bg-white rounded-lg p-3 border border-blue-200">
+                            <p class="text-xs text-gray-500 mb-1">Dikembangkan oleh:</p>
+                            <p class="font-semibold text-blue-600">Fudak Winduko</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                            <div class="text-green-600 text-xl mb-1">📖</div>
+                            <p class="text-xs font-semibold text-green-800">Membaca</p>
+                            <p class="text-xs text-green-600">Cerita Interaktif</p>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                            <div class="text-orange-600 text-xl mb-1">✏️</div>
+                            <p class="text-xs font-semibold text-orange-800">Menulis</p>
+                            <p class="text-xs text-orange-600">Latihan Huruf</p>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                            <div class="text-purple-600 text-xl mb-1">🎮</div>
+                            <p class="text-xs font-semibold text-purple-800">Bermain</p>
+                            <p class="text-xs text-purple-600">Game Edukatif</p>
+                        </div>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                            <div class="text-yellow-600 text-xl mb-1">⭐</div>
+                            <p class="text-xs font-semibold text-yellow-800">Reward</p>
+                            <p class="text-xs text-yellow-600">Sistem Bintang</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-xs text-gray-500">
+                        Version 1.0 • 2025
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="flex justify-center">
+                    <button id="about-close-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg">
+                        <span class="text-sm">Tutup</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div id="logout-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 w-full max-w-sm sm:max-w-md transform transition-all duration-300 scale-95">
+                <!-- Modal Header -->
+                <div class="text-center mb-6">
+                    <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Konfirmasi Keluar</h3>
+                    <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+                        Apakah Anda yakin ingin keluar dari aplikasi?
+                        <br><span class="text-green-600 font-medium">Data Anda akan disimpan untuk login berikutnya.</span>
+                    </p>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <button id="logout-cancel-btn" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+                        <span class="text-sm sm:text-base">Tidak, Tetap Di Sini</span>
+                    </button>
+                    <button id="logout-confirm-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg">
+                        <span class="text-sm sm:text-base">Ya, Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Navigation / Dock -->
+        <footer class="bg-white border-t border-gray-200">
+            <nav class="flex justify-around items-center p-2">
+                <a href="#" class="nav-item flex flex-col items-center text-blue-600 p-2 rounded-lg" data-target="page-home"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg><span class="text-xs font-semibold">Utama</span></a>
+                <a href="game-profesi.html" class="nav-item flex flex-col items-center text-gray-500 hover:text-blue-600 p-2 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span class="text-xs font-semibold">Profesi</span></a>
+                <a href="profil.html" class="nav-item flex flex-col items-center text-gray-500 hover:text-blue-600 p-2 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg><span class="text-xs font-semibold">Profil</span></a>
+            </nav>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in, redirect to login if not
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+            if (!userInfo) {
+                // Redirect to login page if no user info found
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const pages = document.querySelectorAll('.page');
+            const navItems = document.querySelectorAll('.nav-item');
+            const menuCards = document.querySelectorAll('.menu-card');
+            const bookCards = document.querySelectorAll('.book-card');
+            const backButton = document.getElementById('back-button');
+            const profileDisplay = document.getElementById('profile-display');
+            const pageTitle = document.getElementById('page-title');
+            const speakButtons = document.querySelectorAll('.speak-button');
+            const stopButtons = document.querySelectorAll('.stop-button');
+            const burgerMenuBtn = document.getElementById('burger-menu-btn');
+            const burgerDropdown = document.getElementById('burger-dropdown');
+            const aboutMeBtn = document.getElementById('about-me-btn');
+            const logoutMenuBtn = document.getElementById('logout-menu-btn');
+            const aboutModal = document.getElementById('about-modal');
+            const aboutCloseBtn = document.getElementById('about-close-btn');
+            
+            // Load and display purchased avatar
+            function updateMainAvatar() {
+                const currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                const mainAvatarDisplay = document.getElementById('main-avatar-display');
+                if (mainAvatarDisplay) {
+                    mainAvatarDisplay.textContent = currentAvatar.emoji;
+                }
+            }
+            
+            // Load and display user information
+            function updateUserDisplay() {
+                const userInfo = JSON.parse(localStorage.getItem('userInfo')) || null;
+                const userNameElement = document.getElementById('user-name');
+                const userSchoolElement = document.getElementById('user-school');
+                const welcomeMessage = document.getElementById('welcome-message');
+                const greetingMessage = document.getElementById('greeting-message');
+                
+                if (userInfo && userNameElement && userSchoolElement) {
+                    // Update header profile
+                    userNameElement.textContent = userInfo.namaLengkap;
+                    userSchoolElement.textContent = userInfo.asalSekolah;
+                    
+                    // Update welcome messages with enthusiastic greetings
+                    if (welcomeMessage) {
+                        welcomeMessage.textContent = `Halo, ${userInfo.namaLengkap}!`;
+                    }
+                    if (greetingMessage) {
+                        const enthusiasticGreetings = [
+                            `Semangat belajar hari ini dari ${userInfo.asalSekolah}! 🌟`,
+                            `Mari belajar dengan gembira, ${userInfo.namaLengkap}! 🚀`,
+                            `Ayo jelajahi dunia literasi bersama! 📚✨`,
+                            `Waktunya petualangan belajar yang seru! 🎯🌈`,
+                            `Siap menjadi bintang kelas dari ${userInfo.asalSekolah}? ⭐`
+                        ];
+                        const randomGreeting = enthusiasticGreetings[Math.floor(Math.random() * enthusiasticGreetings.length)];
+                        greetingMessage.textContent = randomGreeting;
+                    }
+                } else {
+                    // Fallback to default if no user info
+                    if (userNameElement) userNameElement.textContent = 'Bintang';
+                    if (userSchoolElement) userSchoolElement.textContent = 'Level 5';
+                    if (welcomeMessage) welcomeMessage.textContent = 'Halo, Bintang Cilik!';
+                    if (greetingMessage) greetingMessage.textContent = 'Ayo mulai petualanganmu!';
+                }
+            }
+            
+            // Load and display star count
+            function updateMainStarCount() {
+                const starCount = parseInt(localStorage.getItem('starCount')) || 0;
+                const starCountDisplay = document.getElementById('star-count');
+                if (starCountDisplay) {
+                    starCountDisplay.textContent = starCount.toLocaleString();
+                }
+            }
+            
+            // Initialize displays
+            updateMainAvatar();
+            updateMainStarCount();
+            updateUserDisplay();
+            
+            // Update displays when page becomes visible (for when user returns from other pages)
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    updateMainAvatar();
+                    updateMainStarCount();
+                    updateUserDisplay();
+                }
+            });
+            
+            // Update displays when window gains focus (for navigation between pages)
+            window.addEventListener('focus', function() {
+                updateMainAvatar();
+                updateMainStarCount();
+                updateUserDisplay();
+            });
+            
+            // Store original texts to reset them later
+            const storyParagraphs = document.querySelectorAll('.story-text');
+            const originalStoryTexts = new Map();
+            storyParagraphs.forEach(p => {
+                originalStoryTexts.set(p, p.innerHTML);
+            });
+
+            let navigationStack = ['page-home'];
+
+            const pageTitles = {
+                'page-home': 'Dashboard Utama', 'page-membaca': 'Petualangan Membaca', 'page-menulis': 'Studio Menulis', 'page-bermain': 'Taman Bermain', 'page-pet': 'Profesi Profil', 'page-rewards': 'Koleksi Profil',
+                'page-cerita-kancil': 'Kancil Cerdik', 'page-cerita-naga': 'Naga Baik Hati', 'page-cerita-awan': 'Awan Ajaib', 'page-cerita-robot': 'Robot Lucu',
+                'page-cerita-peri-hutan': 'Peri Hutan & Bunga Ajaib',
+                'page-cerita-kupu-ajaib': 'Kupu-kupu Pelangi',
+                'page-cerita-bintang-jatuh': 'Bintang Jatuh Harapan',
+                'page-cerita-kurcaci-emas': 'Kurcaci dan Harta Emas',
+                'page-cerita-petualang-kecil': 'Petualang Kecil',
+                'page-cerita-raja-laut': 'Raja Laut yang Bijak',
+                'page-cerita-burung-langit': 'Burung Langit Biru',
+                'page-cerita-pulau-misteri': 'Pulau Misteri',
+                'page-cerita-istana-es': 'Istana Es Putri Salju',
+                'page-cerita-kebun-sayur': 'Kebun Sayur Ajaib',
+                'page-cerita-anak-bulan': 'Anak yang Mencari Bulan',
+                'page-cerita-boneka-kayu': 'Boneka Kayu yang Hidup',
+                'page-cerita-kelinci-pintar': 'Kelinci Pintar dan Serigala',
+                'page-cerita-gunung-api': 'Petualangan di Gunung Api',
+                'page-cerita-perahu-kertas': 'Perahu Kertas Impian',
+                'page-cerita-monyet-jenaka': 'Monyet Jenaka di Hutan',
+                'page-cerita-pangeran-katak': 'Pangeran Katak & Putri',
+                'page-cerita-topi-ajaib': 'Topi Ajaib Penyihir',
+                'page-cerita-kapal-selam': 'Petualangan Kapal Selam',
+                'page-cerita-misteri-hutan': 'Misteri Hutan Rimba'
+            };
+
+            function resetAllStories() {
+                storyParagraphs.forEach(p => {
+                    if (originalStoryTexts.has(p)) {
+                        p.innerHTML = originalStoryTexts.get(p);
+                    }
+                });
+            }
+
+            function showPage(pageId, addToHistory = true) {
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                }
+                resetAllStories();
+
+                if (addToHistory && navigationStack[navigationStack.length - 1] !== pageId) {
+                    navigationStack.push(pageId);
+                }
+                
+                pages.forEach(page => page.classList.remove('active'));
+                const targetPage = document.getElementById(pageId);
+                if (targetPage) targetPage.classList.add('active');
+
+                const isHomePage = pageId === 'page-home';
+                backButton.classList.toggle('hidden', isHomePage);
+                profileDisplay.style.display = isHomePage ? 'flex' : 'none';
+                pageTitle.classList.toggle('hidden', isHomePage);
+                if (!isHomePage) pageTitle.textContent = pageTitles[pageId] || 'BERLIAN';
+
+                navItems.forEach(item => {
+                    const isTargetPage = item.dataset.target === pageId;
+                    item.classList.toggle('text-blue-600', isTargetPage);
+                    item.classList.toggle('text-gray-500', !isTargetPage);
+                });
+            }
+
+            function goBack() {
+                if (navigationStack.length > 1) {
+                    navigationStack.pop();
+                    showPage(navigationStack[navigationStack.length - 1], false);
+                }
+            }
+
+            navItems.forEach(item => {
+                item.addEventListener('click', e => {
+                    // Skip preventDefault for external links (with href attribute)
+                    if (item.hasAttribute('href') && item.getAttribute('href') !== '#') {
+                        return; // Let browser handle the navigation
+                    }
+                    e.preventDefault();
+                    showPage(item.dataset.target);
+                });
+            });
+            menuCards.forEach(card => {
+                // Skip cards that have href attribute (external links)
+                if (card.hasAttribute('href') && card.getAttribute('href') !== '#') {
+                    return; // Let browser handle the navigation
+                }
+                card.addEventListener('click', e => { 
+                    e.preventDefault(); 
+                    showPage(card.dataset.target); 
+                });
+            });
+            bookCards.forEach(card => card.addEventListener('click', e => { e.preventDefault(); showPage(card.dataset.target); }));
+            backButton.addEventListener('click', goBack);
+
+            // Text-to-Speech with highlighting
+            let currentAudio = null; // To manage the audio playback
+            let highlightInterval = null; // Untuk interval highlight simulasi
+            let resumeTime = 0;
+            let resumeWord = 0;
+            let isPaused = false;
+            let currentAudioSourceUrl = null; // Tambahkan ini untuk melacak URL audio saat ini
+
+            // Tambahkan elemen audio, loader, dan error modal jika belum ada
+            function ensureAudioLoaderError(page) {
+                if (!page.querySelector('.audio-container')) {
+                    const audioDiv = document.createElement('div');
+                    audioDiv.className = 'audio-container space-y-2 flex flex-col items-center';
+                    audioDiv.innerHTML = `
+                        <audio class="audio-player w-full mt-2" controls style="display:none"></audio>
+                        <div class="error-modal hidden text-red-600 font-bold mt-2"></div>
+                    `;
+                    page.appendChild(audioDiv);
+                }
+            }
+
+            speakButtons.forEach(button => {
+                button.addEventListener('click', async () => {
+                    const page = button.closest('.page');
+                    const storyParagraph = page.querySelector('.story-text');
+                    const originalText = originalStoryTexts.get(storyParagraph);
+                    const storyText = storyParagraph.textContent;
+                    const geminiLoader = page.querySelector('.gemini-loader');
+                    
+                    ensureAudioLoaderError(page);
+                    const audioPlayer = page.querySelector('.audio-player');
+                    const errorModal = page.querySelector('.error-modal');
+
+                    // --- Logic Play/Stop/Resume ---
+                    if (currentAudio && !currentAudio.paused && !isPaused) { // Sedang memutar, ingin pause (Stop)
+                        currentAudio.pause();
+                        resumeTime = currentAudio.currentTime;
+                        isPaused = true;
+                        button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>\n                        <span>Lanjutkan</span>`;
+                        button.classList.remove('bg-blue-500', 'bg-red-500', 'bg-green-500', 'bg-yellow-500'); // Hapus warna sebelumnya
+                        button.classList.add('bg-gray-500'); // Warna untuk Lanjutkan
+                        if (highlightInterval) clearInterval(highlightInterval);
+                        highlightInterval = null;
+                        return;
+                    }
+
+                    if (currentAudio && currentAudio.paused && isPaused) { // Sedang paused, ingin melanjutkan
+                        currentAudio.currentTime = resumeTime;
+                        currentAudio.play();
+                        isPaused = false;
+                        // Kembalikan warna asli tombol
+                        const originalBgColor = button.dataset.originalBgColor || 'bg-blue-500'; // Ambil warna asli
+                        button.classList.remove('bg-gray-500');
+                        button.classList.add(originalBgColor);
+                        button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>\n                        <span>Stop</span>`;
+                        // Enhanced resume highlight with better synchronization
+                        function resumeHighlighting() {
+                            const words = storyText.split(/\s+/);
+                            let currentWordIndex = resumeWord; // Mulai dari kata terakhir di-pause
+                            const duration = currentAudio.duration; // Gunakan durasi aktual audio
+                            const baseTimePerWord = (duration * 0.95) / words.length;
+                            
+                            if (highlightInterval) clearInterval(highlightInterval);
+                            
+                            highlightInterval = setInterval(() => {
+                                let highlighted = '';
+                                for (let i = 0; i < words.length; i++) {
+                                    if (i === currentWordIndex) {
+                                        highlighted += `<span class="word-highlight">${words[i]}</span> `;
+                                    } else if (i < currentWordIndex) {
+                                        highlighted += `<span class="text-gray-500">${words[i]}</span> `;
+                                    } else {
+                                        highlighted += `<span class="text-gray-800">${words[i]}</span> `;
+                                    }
+                                }
+                                storyParagraph.innerHTML = highlighted.trim();
+                                currentWordIndex++;
+                                resumeWord = currentWordIndex; // Update resumeWord
+                                
+                                if (currentWordIndex >= words.length) {
+                                    clearInterval(highlightInterval);
+                                    highlightInterval = null;
+                                    // Show completion effect
+                                    setTimeout(() => {
+                                        let completedHighlight = '';
+                                        for (let i = 0; i < words.length; i++) {
+                                            completedHighlight += `<span class="text-green-600 font-medium">${words[i]}</span> `;
+                                        }
+                                        storyParagraph.innerHTML = completedHighlight.trim();
+                                    }, 500);
+                                }
+                            }, baseTimePerWord * 1000);
+                        }
+                        
+                        // Only start highlighting when audio actually plays (removed old resume logic)
+                        return;
+                    }
+
+                    // --- Inisiasi Play (belum ada audio atau selesai) ---
+                    // Simpan warna asli tombol sebelum berubah
+                    if (!button.dataset.originalBgColor) {
+                        button.dataset.originalBgColor = button.classList.value.match(/bg-\w+-\d{3}/)?.[0] || 'bg-blue-500';
+                    }
+
+                    // Stop any ongoing browser TTS
+                    if (window.speechSynthesis.speaking) {
+                        window.speechSynthesis.cancel();
+                    }
+                    // Reset jika ada audio lama atau cerita baru
+                    if (currentAudio) {
+                        currentAudio.pause();
+                        currentAudio.currentTime = 0;
+                        URL.revokeObjectURL(currentAudioSourceUrl); // Clean up old audio URL
+                        currentAudioSourceUrl = null;
+                    }
+                    if (highlightInterval) {
+                        clearInterval(highlightInterval);
+                        highlightInterval = null;
+                    }
+                    resetAllStories();
+                    resumeTime = 0;
+                    resumeWord = 0;
+                    isPaused = false;
+                    
+                    // Tampilkan loader
+                    if (geminiLoader) geminiLoader.classList.remove('hidden');
+                    audioPlayer.style.display = 'none';
+                    errorModal.classList.add('hidden');
+                    button.disabled = true; // Nonaktifkan tombol saat loading
+                    button.classList.remove('bg-blue-500', 'bg-red-500', 'bg-green-500', 'bg-yellow-500', 'bg-gray-500'); // Hapus semua warna
+                    button.classList.add('bg-gray-400'); // Warna abu-abu saat loading
+                    button.innerHTML = `\n                        <div class="loader"></div><span>Memuat...</span>`;
+
+                    // Gemini TTS API
+                    const apiKey = 'AIzaSyA8Lfv3IghCuKUel9wN0J5MDRdXx0A0sj4';
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                    // Pilih suara default (misal: Kore)
+                    const voiceName = 'Kore';
+                    const payload = {
+                        contents: [{ parts: [{ text: storyText }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: { voiceName: voiceName }
+                                }
+                            }
+                        },
+                        model: "gemini-2.5-flash-preview-tts"
+                    };
+
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                        }
+                        const result = await response.json();
+                        const part = result?.candidates?.[0]?.content?.parts?.[0];
+                        const audioData = part?.inlineData?.data;
+                        const sampleRate = 24000;
+                        if (!audioData) {
+                            throw new Error("Respons API tidak valid atau tidak mengandung data audio.");
+                        }
+                        // Proses audio
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, 1, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        currentAudioSourceUrl = audioUrl; // Simpan URL audio
+                        audioPlayer.src = audioUrl;
+                        audioPlayer.style.display = 'block';
+                        currentAudio = audioPlayer; // Set currentAudio to the actual player
+                        // Don't auto-play, let user click the play button on audio player
+                        // audioPlayer.play(); // Removed auto-play
+
+                        if (geminiLoader) geminiLoader.classList.add('hidden');
+                        button.disabled = false; // Aktifkan tombol lagi
+                        // Kembalikan warna asli tombol
+                        const originalBgColor = button.dataset.originalBgColor || 'bg-blue-500'; // Ambil warna asli
+                        button.classList.remove('bg-gray-400');
+                        button.classList.add(originalBgColor);
+                        button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>\n                        <span>Stop</span>`;
+
+                        // Override button click untuk kontrol yang lebih baik
+                        button.onclick = function() {
+                            if (currentAudio.paused) {
+                                currentAudio.play();
+                                isPaused = false;
+                                // Update button ke stop state
+                                button.classList.remove(originalBgColor);
+                                button.classList.add('bg-red-500');
+                                button.innerHTML = `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                                <span>Mulai Putar Audio</span>`;
+                            } else {
+                                currentAudio.pause();
+                                resumeTime = currentAudio.currentTime;
+                                isPaused = true;
+                                // Update button ke resume state
+                                button.classList.remove('bg-red-500');
+                                button.classList.add('bg-gray-500');
+                                button.innerHTML = `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                                <span>Lanjutkan</span>`;
+                                if (highlightInterval) {
+                                    clearInterval(highlightInterval);
+                                    highlightInterval = null;
+                                }
+                            }
+                        };
+
+                        // Enhanced highlight synchronization - wait for play event
+                        const words = storyText.split(/\s+/);
+                        let currentWordIndex = 0;
+                        
+                        // Function to start highlighting
+                        function startHighlighting() {
+                            const duration = audioPlayer.duration;
+                            // Improved timing calculation with buffer for better synchronization
+                            const baseTimePerWord = (duration * 0.95) / words.length; // 95% of total time
+                            const startDelay = duration * 0.025; // 2.5% delay at start
+                            
+                            if (highlightInterval) clearInterval(highlightInterval);
+                            
+                            // Start highlighting after a small delay
+                            setTimeout(() => {
+                                highlightInterval = setInterval(() => {
+                                    let highlighted = '';
+                                    for (let i = 0; i < words.length; i++) {
+                                        if (i === currentWordIndex) {
+                                            highlighted += `<span class="word-highlight">${words[i]}</span> `;
+                                        } else if (i < currentWordIndex) {
+                                            highlighted += `<span class="text-gray-500">${words[i]}</span> `;
+                                        } else {
+                                            highlighted += `<span class="text-gray-800">${words[i]}</span> `;
+                                        }
+                                    }
+                                    storyParagraph.innerHTML = highlighted.trim();
+                                    currentWordIndex++;
+                                    resumeWord = currentWordIndex; // Update resumeWord
+                                    
+                                    if (currentWordIndex >= words.length) {
+                                        clearInterval(highlightInterval);
+                                        highlightInterval = null;
+                                        // Highlight all words as completed
+                                        setTimeout(() => {
+                                            let completedHighlight = '';
+                                            for (let i = 0; i < words.length; i++) {
+                                                completedHighlight += `<span class="text-green-600 font-medium">${words[i]}</span> `;
+                                            }
+                                            storyParagraph.innerHTML = completedHighlight.trim();
+                                        }, 500);
+                                    }
+                                }, baseTimePerWord * 1000);
+                            }, startDelay * 1000);
+                        }
+                        
+                        // Wait for user to click play - highlighting starts only when audio plays
+                        audioPlayer.addEventListener('play', startHighlighting);
+
+                        audioPlayer.onended = () => {
+                            resetAllStories();
+                            if (highlightInterval) {
+                                clearInterval(highlightInterval);
+                                highlightInterval = null;
+                            }
+                            resumeTime = 0;
+                            resumeWord = 0;
+                            isPaused = false;
+                            // Kembalikan tombol ke state awal
+                            const originalBgColor = button.dataset.originalBgColor || 'bg-blue-500'; // Ambil warna asli
+                            button.classList.remove('bg-gray-500', 'bg-gray-400');
+                            button.classList.add(originalBgColor);
+                            button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>\n                        <span>Dengarkan Cerita</span>`;
+                            URL.revokeObjectURL(currentAudioSourceUrl); // Clean up audio URL
+                            currentAudioSourceUrl = null;
+                            // Tambahkan bintang
+                            addStars(100);
+                    };
+                        audioPlayer.onerror = (e) => {
+                            if (geminiLoader) geminiLoader.classList.add('hidden');
+                            button.disabled = false; // Aktifkan tombol lagi
+                            errorModal.textContent = 'Terjadi kesalahan saat memutar audio.';
+                            errorModal.classList.remove('hidden');
+                            resetAllStories();
+                            if (highlightInterval) {
+                                clearInterval(highlightInterval);
+                                highlightInterval = null;
+                            }
+                            resumeTime = 0;
+                            resumeWord = 0;
+                            isPaused = false;
+                            // Kembalikan tombol ke state awal
+                            const originalBgColor = button.dataset.originalBgColor || 'bg-blue-500'; // Ambil warna asli
+                            button.classList.remove('bg-gray-500', 'bg-gray-400');
+                            button.classList.add(originalBgColor);
+                            button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>\n                        <span>Dengarkan Cerita</span>`;
+                            URL.revokeObjectURL(currentAudioSourceUrl); // Clean up audio URL
+                            currentAudioSourceUrl = null;
+                        };
+                    } catch (err) {
+                        if (geminiLoader) geminiLoader.classList.add('hidden');
+                        button.disabled = false; // Aktifkan tombol lagi
+                        errorModal.textContent = `Gagal menghasilkan audio. Detail: ${err.message}`;
+                        errorModal.classList.remove('hidden');
+                        resetAllStories();
+                        if (highlightInterval) {
+                            clearInterval(highlightInterval);
+                            highlightInterval = null;
+                        }
+                        resumeTime = 0;
+                        resumeWord = 0;
+                        isPaused = false;
+                        // Kembalikan tombol ke state awal
+                        const originalBgColor = button.dataset.originalBgColor || 'bg-blue-500'; // Ambil warna asli
+                        button.classList.remove('bg-gray-500', 'bg-gray-400');
+                        button.classList.add(originalBgColor);
+                        button.innerHTML = `\n                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play-circle"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>\n                        <span>Dengarkan Cerita</span>`;
+                        URL.revokeObjectURL(currentAudioSourceUrl); // Clean up audio URL
+                        currentAudioSourceUrl = null;
+                    }
+                });
+            });
+
+            // --- Helper Functions ---
+            function base64ToArrayBuffer(base64) {
+                const binaryString = window.atob(base64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                return bytes.buffer;
+            }
+            function pcmToWav(pcmData, numChannels, sampleRate) {
+                const bitsPerSample = 16;
+                const bytesPerSample = bitsPerSample / 8;
+                const blockAlign = numChannels * bytesPerSample;
+                const byteRate = sampleRate * blockAlign;
+                const dataSize = pcmData.length * bytesPerSample;
+                const wavSize = 36 + dataSize;
+                const buffer = new ArrayBuffer(44 + dataSize);
+                const view = new DataView(buffer);
+                // RIFF chunk descriptor
+                writeString(view, 0, 'RIFF');
+                view.setUint32(4, wavSize, true);
+                writeString(view, 8, 'WAVE');
+                // "fmt " sub-chunk
+                writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true); // Subchunk1Size for PCM
+                view.setUint16(20, 1, true);  // AudioFormat (1 for PCM)
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, byteRate, true);
+                view.setUint16(32, blockAlign, true);
+                view.setUint16(34, bitsPerSample, true);
+                // "data" sub-chunk
+                writeString(view, 36, 'data');
+                view.setUint32(40, dataSize, true);
+                // Write PCM data
+                let offset = 44;
+                for (let i = 0; i < pcmData.length; i++, offset += 2) {
+                    view.setInt16(offset, pcmData[i], true);
+                }
+                return new Blob([view], { type: 'audio/wav' });
+            }
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            // --- Star System Logic ---
+            let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+            const starCountDisplay = document.getElementById('star-count');
+
+            function updateStarDisplay() {
+                starCountDisplay.textContent = starCount.toLocaleString(); // Format with comma
+            }
+
+            function addStars(amount) {
+                starCount += amount;
+                localStorage.setItem('starCount', starCount);
+                updateStarDisplay();
+                
+                // Also update persistent storage
+                const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+                if (userInfo && userInfo.userKey) {
+                    const currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                    const purchasedProfessions = JSON.parse(localStorage.getItem('purchasedProfessions')) || [];
+                    const persistentData = {
+                        userInfo: userInfo,
+                        starCount: starCount,
+                        currentAvatar: currentAvatar,
+                        purchasedProfessions: purchasedProfessions,
+                        lastLogin: new Date().toISOString()
+                    };
+                    localStorage.setItem(`userData_${userInfo.userKey}`, JSON.stringify(persistentData));
+                }
+            }
+            
+            // Logout functionality
+            function handleLogout() {
+                console.log('Logout function called'); // Debug log
+                const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+                if (userInfo && userInfo.userKey) {
+                    // Save current data to persistent storage before logout
+                    const currentStarCount = parseInt(localStorage.getItem('starCount')) || 0;
+                    const currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                    const purchasedProfessions = JSON.parse(localStorage.getItem('purchasedProfessions')) || [];
+                    
+                    const persistentData = {
+                        userInfo: userInfo,
+                        starCount: currentStarCount,
+                        currentAvatar: currentAvatar,
+                        purchasedProfessions: purchasedProfessions,
+                        lastLogin: new Date().toISOString()
+                    };
+                    localStorage.setItem(`userData_${userInfo.userKey}`, JSON.stringify(persistentData));
+                    console.log('User data saved before logout'); // Debug log
+                }
+                
+                // Clear session data
+                localStorage.removeItem('userInfo');
+                localStorage.removeItem('starCount');
+                localStorage.removeItem('currentAvatar');
+                localStorage.removeItem('purchasedProfessions');
+                
+                console.log('Redirecting to login page'); // Debug log
+                // Redirect to login
+                window.location.href = 'login.html';
+            }
+            
+            // Add burger menu event listeners
+            if (burgerMenuBtn) {
+                burgerMenuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (burgerDropdown.classList.contains('hidden')) {
+                        showBurgerDropdown();
+                    } else {
+                        hideBurgerDropdown();
+                    }
+                });
+            }
+
+            // About Me button event listener
+            if (aboutMeBtn) {
+                aboutMeBtn.addEventListener('click', function() {
+                    hideBurgerDropdown();
+                    showAboutModal();
+                });
+            }
+
+            // Logout from burger menu
+            if (logoutMenuBtn) {
+                logoutMenuBtn.addEventListener('click', function() {
+                    hideBurgerDropdown();
+                    showLogoutModal();
+                });
+            }
+
+            // About modal close button
+            if (aboutCloseBtn) {
+                aboutCloseBtn.addEventListener('click', function() {
+                    hideAboutModal();
+                });
+            }
+
+            // Close burger dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!burgerMenuBtn.contains(e.target) && !burgerDropdown.contains(e.target)) {
+                    hideBurgerDropdown();
+                }
+            });
+
+            // Close about modal when clicking outside
+            if (aboutModal) {
+                aboutModal.addEventListener('click', function(e) {
+                    if (e.target === aboutModal) {
+                        hideAboutModal();
+                    }
+                });
+            }
+
+            // Add modal event listeners
+            const logoutCancelBtn = document.getElementById('logout-cancel-btn');
+            const logoutConfirmBtn = document.getElementById('logout-confirm-btn');
+            const logoutModal = document.getElementById('logout-modal');
+
+            // Cancel logout
+            if (logoutCancelBtn) {
+                logoutCancelBtn.addEventListener('click', function() {
+                    hideLogoutModal();
+                });
+            }
+
+            // Confirm logout
+            if (logoutConfirmBtn) {
+                logoutConfirmBtn.addEventListener('click', function() {
+                    hideLogoutModal();
+                    handleLogout();
+                });
+            }
+
+            // Close modal when clicking outside
+            if (logoutModal) {
+                logoutModal.addEventListener('click', function(e) {
+                    if (e.target === logoutModal) {
+                        hideLogoutModal();
+                    }
+                });
+            }
+
+            // Close modals with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const logoutModal = document.getElementById('logout-modal');
+                    if (logoutModal && !logoutModal.classList.contains('hidden')) {
+                        hideLogoutModal();
+                    }
+                    if (aboutModal && !aboutModal.classList.contains('hidden')) {
+                        hideAboutModal();
+                    }
+                    if (!burgerDropdown.classList.contains('hidden')) {
+                        hideBurgerDropdown();
+                    }
+                }
+            });
+
+            // Function to update star display
+            function updateStarDisplay() {
+                updateMainStarCount();
+            }
+
+            // Modal functions for logout confirmation
+            function showLogoutModal() {
+                const modal = document.getElementById('logout-modal');
+                const modalContent = modal.querySelector('div');
+                
+                modal.classList.remove('hidden');
+                
+                // Add entrance animation
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }, 10);
+
+                // Prevent body scroll when modal is open
+                document.body.style.overflow = 'hidden';
+            }
+
+            function hideLogoutModal() {
+                const modal = document.getElementById('logout-modal');
+                const modalContent = modal.querySelector('div');
+                
+                // Add exit animation
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = ''; // Restore body scroll
+                }, 200);
+            }
+
+            // Burger menu functions
+            function showBurgerDropdown() {
+                burgerDropdown.classList.remove('hidden');
+            }
+
+            function hideBurgerDropdown() {
+                burgerDropdown.classList.add('hidden');
+            }
+
+            // About modal functions
+            function showAboutModal() {
+                const modalContent = aboutModal.querySelector('div');
+                aboutModal.classList.remove('hidden');
+                
+                // Add entrance animation
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }, 10);
+
+                // Prevent body scroll when modal is open
+                document.body.style.overflow = 'hidden';
+            }
+
+            function hideAboutModal() {
+                const modalContent = aboutModal.querySelector('div');
+                
+                // Add exit animation
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                
+                setTimeout(() => {
+                    aboutModal.classList.add('hidden');
+                    document.body.style.overflow = ''; // Restore body scroll
+                }, 200);
+            }
+
+            // Initial display of stars
+            updateStarDisplay();
+
+            showPage('page-home', true);
+        });
+    </script>
+
+</body>
+</html>

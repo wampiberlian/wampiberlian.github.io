@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menebali Huruf - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .drawing-canvas { 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            background: white; 
+            cursor: crosshair;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Mobile-first responsive canvas */
+        @media (max-width: 640px) {
+            .drawing-canvas {
+                height: 200px !important;
+            }
+            .canvas-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .drawing-canvas {
+                height: 400px !important;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .drawing-canvas {
+                height: 500px !important;
+            }
+        }
+        
+        /* Touch-friendly buttons */
+        @media (max-width: 640px) {
+            .tool-btn, .letter-btn {
+                min-height: 44px;
+                min-width: 44px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Letter cards container transitions */
+        #letter-cards-container {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Slider styling */
+        .slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 6px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .slider:hover {
+            opacity: 1;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ea580c;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ea580c;
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* Current letter display */
+        .current-letter-display {
+            font-size: 28rem;
+            font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Print', 'Comic Sans MS', cursive;
+            font-weight: normal;
+            color: transparent;
+            -webkit-text-stroke: 3px #f97316;
+            text-stroke: 3px #f97316;
+            -webkit-text-stroke-width: 3px;
+            -webkit-text-stroke-color: #f97316;
+            text-shadow: none;
+            background: none;
+            text-transform: uppercase;
+            font-style: normal;
+        }
+        
+        @media (max-width: 640px) {
+            .current-letter-display {
+                font-size: 14rem !important;
+                -webkit-text-stroke: 2px #f97316;
+                text-stroke: 2px #f97316;
+                -webkit-text-stroke-width: 2px;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .current-letter-display {
+                font-size: 21rem !important;
+                -webkit-text-stroke: 2.5px #f97316;
+                text-stroke: 2.5px #f97316;
+                -webkit-text-stroke-width: 2.5px;
+            }
+        }
+        
+        /* Dashed letter outline */
+        .dashed-letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28rem;
+            font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Print', 'Comic Sans MS', cursive;
+            font-weight: normal;
+            color: transparent;
+            pointer-events: none;
+            z-index: 1;
+            text-transform: uppercase;
+            font-style: normal;
+        }
+        
+        @media (max-width: 640px) {
+            .dashed-letter {
+                font-size: 14rem !important;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .dashed-letter {
+                font-size: 21rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-orange-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-white border-b">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-gray-600 hover:text-orange-600 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-800 truncate px-2">🔤 Menebali Huruf</h1>
+                <div class="bg-yellow-100 border border-yellow-300 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                    <span id="star-count" class="font-bold text-yellow-700 text-sm">0</span>
+                    <span class="text-sm">⭐</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-3 sm:p-6 overflow-x-hidden">
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6">
+                <!-- Letter Type Selection Cards -->
+                <div class="mb-4 sm:mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-lg font-semibold text-gray-700 text-center sm:text-left">Pilih Huruf:</h4>
+                        <button id="toggle-letter-cards" class="bg-orange-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm hover:bg-orange-600 transition-all duration-200 touch-manipulation">
+                            🔽 Sembunyikan Kartu
+                        </button>
+                    </div>
+                    
+                    <!-- Letter Category Tabs -->
+                    <div class="flex gap-2 mb-4 justify-center sm:justify-start">
+                        <button id="tab-uppercase" class="tab-btn bg-orange-500 text-white px-4 py-2 rounded-lg font-medium text-sm active">
+                            Huruf Besar (A-Z)
+                        </button>
+                        <button id="tab-lowercase" class="tab-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm">
+                            Huruf Kecil (a-z)
+                        </button>
+                    </div>
+                    
+                    <div id="letter-cards-container" class="transition-all duration-300">
+                        <!-- Uppercase Letters A-Z -->
+                        <div id="uppercase-cards" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-13 gap-2 sm:gap-3">
+                            <!-- Generate A-Z cards dynamically via JavaScript -->
+                        </div>
+                        
+                        <!-- Lowercase Letters a-z -->
+                        <div id="lowercase-cards" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-13 gap-2 sm:gap-3 hidden">
+                            <!-- Generate a-z cards dynamically via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tools -->
+                <div class="mb-4 sm:mb-6">
+                    <div class="flex flex-wrap gap-2 sm:gap-3 mb-3 justify-center sm:justify-start">
+                        <button class="tool-btn bg-orange-500 text-white px-3 sm:px-4 py-2 rounded-lg active text-xs sm:text-sm touch-manipulation" data-tool="pencil">✏️ Pensil</button>
+                        <button class="tool-btn bg-gray-200 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" data-tool="eraser">🧽 Penghapus</button>
+                        <button class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" onclick="clearCanvas()">🔄 Reset</button>
+                    </div>
+                    
+                    <!-- Brush Size Slider -->
+                    <div class="flex items-center gap-3 justify-center sm:justify-start">
+                        <span class="text-sm text-gray-600 font-medium">Ketebalan:</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-500">1px</span>
+                            <input type="range" id="brush-size-huruf" min="1" max="10" value="5" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                            <span class="text-xs text-gray-500">10px</span>
+                        </div>
+                        <span id="brush-value-huruf" class="text-sm font-bold text-orange-600 min-w-[30px] text-center">5px</span>
+                    </div>
+                </div>
+
+                <!-- Drawing Area -->
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 sm:p-4 mb-4 sm:mb-6 bg-gray-50 canvas-container relative">
+                    <canvas id="canvas-huruf" class="drawing-canvas w-full" width="1200" height="500"></canvas>
+                    <!-- Letter overlay will be dynamically inserted here -->
+                    <div id="letter-pattern-overlay" class="absolute inset-2 sm:inset-4 pointer-events-none opacity-40"></div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base px-2">Pilih huruf di atas, lalu tebalkan huruf yang muncul di papan putih!</p>
+                    <button class="bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold hover:bg-green-600 text-sm sm:text-base touch-manipulation" onclick="checkLetter()">
+                        ✅ Periksa Hasil
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.getElementById('back-button').addEventListener('click', () => {
+            window.location.href = 'studio-menulis.html';
+        });
+
+        // Generate letter cards
+        function generateLetterCards() {
+            const uppercaseContainer = document.getElementById('uppercase-cards');
+            const lowercaseContainer = document.getElementById('lowercase-cards');
+            
+            // Generate uppercase A-Z
+            for (let i = 65; i <= 90; i++) {
+                const letter = String.fromCharCode(i);
+                const card = createLetterCard(letter, 'uppercase');
+                uppercaseContainer.appendChild(card);
+            }
+            
+            // Generate lowercase a-z
+            for (let i = 97; i <= 122; i++) {
+                const letter = String.fromCharCode(i);
+                const card = createLetterCard(letter, 'lowercase');
+                lowercaseContainer.appendChild(card);
+            }
+        }
+        
+        function createLetterCard(letter, type) {
+            const card = document.createElement('div');
+            const isFirst = (type === 'uppercase' && letter === 'A') || (type === 'lowercase' && letter === 'a');
+            
+            card.className = `letter-card bg-gradient-to-br from-orange-100 to-orange-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-orange-400 transition-all duration-200 text-center ${isFirst ? 'active border-orange-400' : ''}`;
+            card.setAttribute('data-letter', letter);
+            card.setAttribute('data-letter-type', type);
+            
+            card.innerHTML = `
+                <div class="text-2xl sm:text-3xl font-medium text-orange-700" style="font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Print', 'Comic Sans MS', cursive; text-transform: uppercase;">${letter}</div>
+            `;
+            
+            return card;
+        }
+
+        // Toggle letter cards visibility
+        let letterCardsVisible = true;
+        const toggleLetterCardsBtn = document.getElementById('toggle-letter-cards');
+        const letterCardsContainer = document.getElementById('letter-cards-container');
+        
+        toggleLetterCardsBtn.addEventListener('click', () => {
+            letterCardsVisible = !letterCardsVisible;
+            
+            if (letterCardsVisible) {
+                // Show cards
+                letterCardsContainer.style.display = 'block';
+                letterCardsContainer.style.opacity = '1';
+                letterCardsContainer.style.transform = 'translateY(0)';
+                toggleLetterCardsBtn.innerHTML = '🔽 Sembunyikan Kartu';
+                toggleLetterCardsBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                toggleLetterCardsBtn.classList.add('bg-orange-500', 'hover:bg-orange-600');
+            } else {
+                // Hide cards
+                letterCardsContainer.style.opacity = '0';
+                letterCardsContainer.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    letterCardsContainer.style.display = 'none';
+                }, 300);
+                toggleLetterCardsBtn.innerHTML = '📝 Tampilkan Kartu';
+                toggleLetterCardsBtn.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                toggleLetterCardsBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+            }
+        });
+
+        // Tab switching
+        const tabUppercase = document.getElementById('tab-uppercase');
+        const tabLowercase = document.getElementById('tab-lowercase');
+        const uppercaseCards = document.getElementById('uppercase-cards');
+        const lowercaseCards = document.getElementById('lowercase-cards');
+        
+        tabUppercase.addEventListener('click', () => {
+            tabUppercase.classList.add('active', 'bg-orange-500', 'text-white');
+            tabUppercase.classList.remove('bg-gray-200', 'text-gray-700');
+            tabLowercase.classList.remove('active', 'bg-orange-500', 'text-white');
+            tabLowercase.classList.add('bg-gray-200', 'text-gray-700');
+            
+            uppercaseCards.classList.remove('hidden');
+            lowercaseCards.classList.add('hidden');
+        });
+        
+        tabLowercase.addEventListener('click', () => {
+            tabLowercase.classList.add('active', 'bg-orange-500', 'text-white');
+            tabLowercase.classList.remove('bg-gray-200', 'text-gray-700');
+            tabUppercase.classList.remove('active', 'bg-orange-500', 'text-white');
+            tabUppercase.classList.add('bg-gray-200', 'text-gray-700');
+            
+            lowercaseCards.classList.remove('hidden');
+            uppercaseCards.classList.add('hidden');
+        });
+
+        // Letter card selection
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-letter]')) {
+                const card = e.target.closest('[data-letter]');
+                const letter = card.dataset.letter;
+                const letterType = card.dataset.letterType;
+                
+                // Update active state within current tab
+                const currentContainer = letterType === 'uppercase' ? uppercaseCards : lowercaseCards;
+                currentContainer.querySelectorAll('.letter-card').forEach(btn => {
+                    btn.classList.remove('active', 'border-orange-400');
+                    btn.classList.add('border-transparent');
+                });
+                
+                // Add active state to selected card
+                card.classList.add('active', 'border-orange-400');
+                card.classList.remove('border-transparent');
+                
+                // Generate dashed letter pattern
+                generateLetterPattern(letter);
+            }
+        });
+        
+        // Generate dashed letter pattern function
+        function generateLetterPattern(letter) {
+            const overlay = document.getElementById('letter-pattern-overlay');
+            if (!overlay) return;
+            
+            overlay.innerHTML = '';
+            
+            // Create SVG for the letter pattern
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'w-full h-full');
+            svg.setAttribute('viewBox', '0 0 1200 500');
+            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            
+            // Create text element with dashed stroke
+            const textElement = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textElement.setAttribute('x', '600');
+            textElement.setAttribute('y', '320');
+            textElement.setAttribute('font-family', 'Brush Script MT, Lucida Handwriting, Segoe Print, Comic Sans MS, cursive');
+            textElement.setAttribute('font-size', '280');
+            textElement.setAttribute('font-weight', 'normal');
+            textElement.setAttribute('text-anchor', 'middle');
+            textElement.setAttribute('dominant-baseline', 'middle');
+            textElement.setAttribute('fill', '#9ca3af');
+            textElement.setAttribute('stroke', '#6b7280');
+            textElement.setAttribute('stroke-width', '3');
+            textElement.setAttribute('stroke-dasharray', '15,10');
+            textElement.setAttribute('stroke-linecap', 'round');
+            textElement.setAttribute('font-style', 'normal');
+            // Convert to uppercase for capital letters
+            textElement.textContent = letter.toUpperCase();
+            
+            svg.appendChild(textElement);
+            overlay.appendChild(svg);
+        }
+
+        // Canvas functionality
+        let isDrawing = false;
+        let currentTool = 'pencil';
+        let canvas, ctx;
+        let currentBrushSize = 5;
+
+        function initCanvas() {
+            canvas = document.getElementById('canvas-huruf');
+            ctx = canvas.getContext('2d');
+            
+            // Setup brush size slider
+            setupBrushSizeSlider();
+            
+            // Responsive canvas sizing
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                const containerWidth = container.clientWidth - 16;
+                const aspectRatio = 1200 / 500; // Updated aspect ratio
+                
+                let canvasWidth = Math.min(containerWidth, 1200);
+                let canvasHeight = canvasWidth / aspectRatio;
+                
+                canvas.style.width = canvasWidth + 'px';
+                canvas.style.height = canvasHeight + 'px';
+                canvas.width = canvasWidth * 2;
+                canvas.height = canvasHeight * 2;
+                ctx.scale(2, 2);
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            ctx.lineWidth = currentBrushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch, { passive: false });
+            canvas.addEventListener('touchmove', handleTouch, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+        
+        function setupBrushSizeSlider() {
+            const slider = document.getElementById('brush-size-huruf');
+            const valueDisplay = document.getElementById('brush-value-huruf');
+            
+            if (slider && valueDisplay) {
+                slider.addEventListener('input', (e) => {
+                    currentBrushSize = parseInt(e.target.value);
+                    valueDisplay.textContent = currentBrushSize + 'px';
+                    
+                    // Update canvas context
+                    if (ctx) {
+                        ctx.lineWidth = currentBrushSize;
+                    }
+                });
+                
+                // Initialize display
+                valueDisplay.textContent = currentBrushSize + 'px';
+            }
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            ctx.beginPath();
+            ctx.moveTo(x / 2, y / 2);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            if (currentTool === 'pencil') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = '#1f2937';
+            } else if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+            }
+            
+            ctx.lineTo(x / 2, y / 2);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            if (e.touches.length > 1) return;
+            
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            e.target.dispatchEvent(mouseEvent);
+        }
+
+        // Tool selection
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('[data-tool]')) {
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-orange-500', 'text-white');
+                    btn.classList.add('bg-gray-200');
+                });
+                e.target.classList.add('active', 'bg-orange-500', 'text-white');
+                currentTool = e.target.dataset.tool;
+            }
+        });
+
+        // Clear canvas
+        function clearCanvas() {
+            if (ctx) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Check function
+        function checkLetter() {
+            alert('🎉 Luar biasa! Huruf sudah ditebalkan dengan sempurna!');
+            addStars(100);
+        }
+
+        // Star system
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        const starCountDisplay = document.getElementById('star-count');
+
+        function updateStarDisplay() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+        }
+
+        function addStars(amount) {
+            starCount += amount;
+            localStorage.setItem('starCount', starCount);
+            updateStarDisplay();
+        }
+
+        // Initialize
+        updateStarDisplay();
+        generateLetterCards();
+        initCanvas();
+        
+        // Initialize default pattern
+        setTimeout(() => {
+            generateLetterPattern('A');
+        }, 100);
+    </script>
+</body>
+</html>

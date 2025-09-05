@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menebali Bangun Datar - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .drawing-canvas { 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            background: white; 
+            cursor: crosshair;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Mobile-first responsive canvas */
+        @media (max-width: 640px) {
+            .drawing-canvas {
+                height: 200px !important;
+            }
+            .canvas-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .drawing-canvas {
+                height: 400px !important;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .drawing-canvas {
+                height: 500px !important;
+            }
+        }
+        
+        /* Touch-friendly buttons */
+        @media (max-width: 640px) {
+            .tool-btn {
+                min-height: 44px;
+                min-width: 44px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Shape cards container transitions */
+        #shape-cards-container {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Slider styling */
+        .slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 6px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .slider:hover {
+            opacity: 1;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #9333ea;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #9333ea;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body class="bg-purple-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-white border-b">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-gray-600 hover:text-purple-600 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-800 truncate px-2">🔺 Menebali Bangun Datar</h1>
+                <div class="bg-yellow-100 border border-yellow-300 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                    <span id="star-count" class="font-bold text-yellow-700 text-sm">0</span>
+                    <span class="text-sm">⭐</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-3 sm:p-6 overflow-x-hidden">
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6">
+                <!-- Shape Type Selection Cards -->
+                <div class="mb-4 sm:mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-lg font-semibold text-gray-700 text-center sm:text-left">Pilih Bangun Datar:</h4>
+                        <button id="toggle-shape-cards" class="bg-purple-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm hover:bg-purple-600 transition-all duration-200 touch-manipulation">
+                            🔽 Sembunyikan Kartu
+                        </button>
+                    </div>
+                    <div id="shape-cards-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 transition-all duration-300">
+                        <!-- Lingkaran -->
+                        <div class="shape-card bg-gradient-to-br from-blue-100 to-blue-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-blue-400 transition-all duration-200 active" data-shape-type="circle">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <circle cx="30" cy="30" r="20" stroke="#3b82f6" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-blue-700">Lingkaran</p>
+                        </div>
+                        
+                        <!-- Persegi -->
+                        <div class="shape-card bg-gradient-to-br from-green-100 to-green-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-400 transition-all duration-200" data-shape-type="square">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <rect x="15" y="15" width="30" height="30" stroke="#16a34a" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-green-700">Persegi</p>
+                        </div>
+                        
+                        <!-- Segitiga -->
+                        <div class="shape-card bg-gradient-to-br from-orange-100 to-orange-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-orange-400 transition-all duration-200" data-shape-type="triangle">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <polygon points="30,10 10,45 50,45" stroke="#ea580c" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-orange-700">Segitiga</p>
+                        </div>
+                        
+                        <!-- Persegi Panjang -->
+                        <div class="shape-card bg-gradient-to-br from-purple-100 to-purple-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-purple-400 transition-all duration-200" data-shape-type="rectangle">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <rect x="10" y="20" width="40" height="20" stroke="#9333ea" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-purple-700">Persegi Panjang</p>
+                        </div>
+                        
+                        <!-- Oval -->
+                        <div class="shape-card bg-gradient-to-br from-pink-100 to-pink-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-pink-400 transition-all duration-200" data-shape-type="oval">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <ellipse cx="30" cy="30" rx="25" ry="15" stroke="#ec4899" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-pink-700">Oval</p>
+                        </div>
+                        
+                        <!-- Pentagon -->
+                        <div class="shape-card bg-gradient-to-br from-indigo-100 to-indigo-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-indigo-400 transition-all duration-200" data-shape-type="pentagon">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <polygon points="30,10 45,25 40,45 20,45 15,25" stroke="#4f46e5" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-indigo-700">Pentagon</p>
+                        </div>
+                        
+                        <!-- Hexagon -->
+                        <div class="shape-card bg-gradient-to-br from-teal-100 to-teal-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-teal-400 transition-all duration-200" data-shape-type="hexagon">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <polygon points="30,10 45,20 45,40 30,50 15,40 15,20" stroke="#0f766e" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-teal-700">Hexagon</p>
+                        </div>
+                        
+                        <!-- Bintang -->
+                        <div class="shape-card bg-gradient-to-br from-yellow-100 to-yellow-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-yellow-400 transition-all duration-200" data-shape-type="star">
+                            <div class="h-12 flex items-center justify-center mb-2">
+                                <svg viewBox="0 0 60 60" class="w-12 h-12">
+                                    <polygon points="30,5 35,20 50,20 38,30 43,45 30,35 17,45 22,30 10,20 25,20" stroke="#eab308" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium text-center text-yellow-700">Bintang</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tools -->
+                <div class="mb-4 sm:mb-6">
+                    <div class="flex flex-wrap gap-2 sm:gap-3 mb-3 justify-center sm:justify-start">
+                        <button class="tool-btn bg-purple-500 text-white px-3 sm:px-4 py-2 rounded-lg active text-xs sm:text-sm touch-manipulation" data-tool="pencil">✏️ Pensil</button>
+                        <button class="tool-btn bg-gray-200 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" data-tool="eraser">🧽 Penghapus</button>
+                        <button class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" onclick="clearCanvas()">🔄 Reset</button>
+                    </div>
+                    
+                    <!-- Brush Size Slider -->
+                    <div class="flex items-center gap-3 justify-center sm:justify-start">
+                        <span class="text-sm text-gray-600 font-medium">Ketebalan:</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-500">1px</span>
+                            <input type="range" id="brush-size-bangun" min="1" max="10" value="5" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                            <span class="text-xs text-gray-500">10px</span>
+                        </div>
+                        <span id="brush-value-bangun" class="text-sm font-bold text-purple-600 min-w-[30px] text-center">5px</span>
+                    </div>
+                </div>
+
+                <!-- Drawing Area -->
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 sm:p-4 mb-4 sm:mb-6 bg-gray-50 canvas-container relative">
+                    <canvas id="canvas-bangun" class="drawing-canvas w-full" width="1200" height="500"></canvas>
+                    <!-- Pattern overlay will be dynamically inserted here -->
+                    <div id="shape-pattern-overlay" class="absolute inset-2 sm:inset-4 pointer-events-none opacity-30"></div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base px-2">Pilih bangun datar di atas, lalu tebalkan pola yang muncul di papan putih!</p>
+                    <button class="bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold hover:bg-green-600 text-sm sm:text-base touch-manipulation" onclick="checkShape()">
+                        ✅ Periksa Hasil
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.getElementById('back-button').addEventListener('click', () => {
+            window.location.href = 'studio-menulis.html';
+        });
+
+        // Toggle shape cards visibility
+        let shapeCardsVisible = true;
+        const toggleShapeCardsBtn = document.getElementById('toggle-shape-cards');
+        const shapeCardsContainer = document.getElementById('shape-cards-container');
+        
+        toggleShapeCardsBtn.addEventListener('click', () => {
+            shapeCardsVisible = !shapeCardsVisible;
+            
+            if (shapeCardsVisible) {
+                // Show cards
+                shapeCardsContainer.style.display = 'grid';
+                shapeCardsContainer.style.opacity = '1';
+                shapeCardsContainer.style.transform = 'translateY(0)';
+                toggleShapeCardsBtn.innerHTML = '🔽 Sembunyikan Kartu';
+                toggleShapeCardsBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                toggleShapeCardsBtn.classList.add('bg-purple-500', 'hover:bg-purple-600');
+            } else {
+                // Hide cards
+                shapeCardsContainer.style.opacity = '0';
+                shapeCardsContainer.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    shapeCardsContainer.style.display = 'none';
+                }, 300);
+                toggleShapeCardsBtn.innerHTML = '📊 Tampilkan Kartu';
+                toggleShapeCardsBtn.classList.remove('bg-purple-500', 'hover:bg-purple-600');
+                toggleShapeCardsBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+            }
+        });
+
+        // Shape card selection
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-shape-type]')) {
+                const card = e.target.closest('[data-shape-type]');
+                const shapeType = card.dataset.shapeType;
+                
+                // Update active state
+                document.querySelectorAll('.shape-card').forEach(btn => {
+                    btn.classList.remove('active', 'border-blue-400', 'border-green-400', 'border-orange-400', 'border-purple-400', 'border-pink-400', 'border-indigo-400', 'border-teal-400', 'border-yellow-400');
+                    btn.classList.add('border-transparent');
+                });
+                
+                // Add active state to selected card
+                card.classList.add('active');
+                if (shapeType === 'circle') card.classList.add('border-blue-400');
+                else if (shapeType === 'square') card.classList.add('border-green-400');
+                else if (shapeType === 'triangle') card.classList.add('border-orange-400');
+                else if (shapeType === 'rectangle') card.classList.add('border-purple-400');
+                else if (shapeType === 'oval') card.classList.add('border-pink-400');
+                else if (shapeType === 'pentagon') card.classList.add('border-indigo-400');
+                else if (shapeType === 'hexagon') card.classList.add('border-teal-400');
+                else if (shapeType === 'star') card.classList.add('border-yellow-400');
+                
+                // Generate pattern on canvas overlay
+                generateShapePattern(shapeType);
+            }
+        });
+
+        // Canvas functionality
+        let isDrawing = false;
+        let currentTool = 'pencil';
+        let canvas, ctx;
+        let currentBrushSize = 5;
+
+        function initCanvas() {
+            canvas = document.getElementById('canvas-bangun');
+            ctx = canvas.getContext('2d');
+            
+            // Setup brush size slider
+            setupBrushSizeSlider();
+            
+            // Responsive canvas sizing
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                const containerWidth = container.clientWidth - 16;
+                const aspectRatio = 1200 / 500; // Updated aspect ratio
+                
+                let canvasWidth = Math.min(containerWidth, 1200);
+                let canvasHeight = canvasWidth / aspectRatio;
+                
+                canvas.style.width = canvasWidth + 'px';
+                canvas.style.height = canvasHeight + 'px';
+                canvas.width = canvasWidth * 2;
+                canvas.height = canvasHeight * 2;
+                ctx.scale(2, 2);
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            ctx.lineWidth = currentBrushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch, { passive: false });
+            canvas.addEventListener('touchmove', handleTouch, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+        
+        function setupBrushSizeSlider() {
+            const slider = document.getElementById('brush-size-bangun');
+            const valueDisplay = document.getElementById('brush-value-bangun');
+            
+            if (slider && valueDisplay) {
+                slider.addEventListener('input', (e) => {
+                    currentBrushSize = parseInt(e.target.value);
+                    valueDisplay.textContent = currentBrushSize + 'px';
+                    
+                    // Update canvas context
+                    if (ctx) {
+                        ctx.lineWidth = currentBrushSize;
+                    }
+                });
+                
+                // Initialize display
+                valueDisplay.textContent = currentBrushSize + 'px';
+            }
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            ctx.beginPath();
+            ctx.moveTo(x / 2, y / 2);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            if (currentTool === 'pencil') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = '#1f2937';
+            } else if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+            }
+            
+            ctx.lineTo(x / 2, y / 2);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            if (e.touches.length > 1) return;
+            
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            e.target.dispatchEvent(mouseEvent);
+        }
+
+        // Tool selection
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('[data-tool]')) {
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-purple-500', 'text-white');
+                    btn.classList.add('bg-gray-200');
+                });
+                e.target.classList.add('active', 'bg-purple-500', 'text-white');
+                currentTool = e.target.dataset.tool;
+            }
+        });
+
+        // Generate shape pattern function
+        function generateShapePattern(shapeType) {
+            const overlay = document.getElementById('shape-pattern-overlay');
+            if (!overlay) return;
+            
+            overlay.innerHTML = '';
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'w-full h-full');
+            svg.setAttribute('viewBox', '0 0 1200 500');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            
+            let shapeElement;
+            
+            switch (shapeType) {
+                case 'circle':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    shapeElement.setAttribute('cx', '600');
+                    shapeElement.setAttribute('cy', '250');
+                    shapeElement.setAttribute('r', '100');
+                    shapeElement.setAttribute('stroke', '#3b82f6');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'square':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    shapeElement.setAttribute('x', '500');
+                    shapeElement.setAttribute('y', '150');
+                    shapeElement.setAttribute('width', '200');
+                    shapeElement.setAttribute('height', '200');
+                    shapeElement.setAttribute('stroke', '#16a34a');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'triangle':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shapeElement.setAttribute('points', '600,100 450,350 750,350');
+                    shapeElement.setAttribute('stroke', '#ea580c');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'rectangle':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    shapeElement.setAttribute('x', '400');
+                    shapeElement.setAttribute('y', '175');
+                    shapeElement.setAttribute('width', '400');
+                    shapeElement.setAttribute('height', '150');
+                    shapeElement.setAttribute('stroke', '#9333ea');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'oval':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                    shapeElement.setAttribute('cx', '600');
+                    shapeElement.setAttribute('cy', '250');
+                    shapeElement.setAttribute('rx', '180');
+                    shapeElement.setAttribute('ry', '100');
+                    shapeElement.setAttribute('stroke', '#ec4899');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'pentagon':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shapeElement.setAttribute('points', '600,100 750,200 725,350 475,350 450,200');
+                    shapeElement.setAttribute('stroke', '#4f46e5');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'hexagon':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shapeElement.setAttribute('points', '600,100 720,175 720,325 600,400 480,325 480,175');
+                    shapeElement.setAttribute('stroke', '#0f766e');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'star':
+                    shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shapeElement.setAttribute('points', '600,100 630,200 730,200 655,275 685,375 600,315 515,375 545,275 470,200 570,200');
+                    shapeElement.setAttribute('stroke', '#eab308');
+                    shapeElement.setAttribute('stroke-width', '4');
+                    shapeElement.setAttribute('fill', 'none');
+                    shapeElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                default:
+                    return;
+            }
+            
+            if (shapeElement) {
+                svg.appendChild(shapeElement);
+                overlay.appendChild(svg);
+            }
+        }
+
+        // Clear canvas
+        function clearCanvas() {
+            if (ctx) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Check function
+        function checkShape() {
+            alert('🎉 Bagus! Kamu berhasil menebali bangun datar dengan baik!');
+            addStars(75);
+        }
+
+        // Star system
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        const starCountDisplay = document.getElementById('star-count');
+
+        function updateStarDisplay() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+        }
+
+        function addStars(amount) {
+            starCount += amount;
+            localStorage.setItem('starCount', starCount);
+            updateStarDisplay();
+        }
+
+        // Initialize default pattern
+        function initializeDefaultPattern() {
+            const firstCard = document.querySelector('.shape-card[data-shape-type="circle"]');
+            if (firstCard) {
+                firstCard.classList.add('active', 'border-blue-400');
+                firstCard.classList.remove('border-transparent');
+                generateShapePattern('circle');
+            }
+        }
+
+        // Initialize
+        updateStarDisplay();
+        initCanvas();
+        setTimeout(() => {
+            initializeDefaultPattern();
+        }, 100);
+    </script>
+</body>
+</html>

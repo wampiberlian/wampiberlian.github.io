@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Menulis - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .feature-card { transition: all 0.3s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .drawing-canvas { 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            background: white; 
+            cursor: crosshair;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Mobile-first responsive canvas */
+        @media (max-width: 640px) {
+            .drawing-canvas {
+                height: 200px !important;
+            }
+            .canvas-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .drawing-canvas {
+                height: 400px !important;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .drawing-canvas {
+                height: 500px !important;
+            }
+        }
+        
+        /* Touch-friendly buttons */
+        @media (max-width: 640px) {
+            .tool-btn, .letter-btn {
+                min-height: 44px;
+                min-width: 44px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Responsive text sizing */
+        @media (max-width: 640px) {
+            .current-letter-display {
+                font-size: 4rem !important;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .current-letter-display {
+                font-size: 6rem !important;
+            }
+        }
+        
+        /* Line cards container transitions */
+        #line-cards-container {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Slider styling */
+        .slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 6px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .slider:hover {
+            opacity: 1;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body class="bg-green-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-white border-b">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-gray-600 hover:text-green-600 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 id="page-title" class="text-lg sm:text-xl font-bold text-gray-800 truncate px-2">Studio Menulis</h1>
+                <div class="bg-yellow-100 border border-yellow-300 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                    <span id="star-count" class="font-bold text-yellow-700 text-sm">0</span>
+                    <span class="text-sm">⭐</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-3 sm:p-6 overflow-x-hidden">
+            <!-- Studio Menulis Main Page -->
+            <div id="page-studio-main" class="page active">
+                <div class="text-center mb-6 sm:mb-8">
+                    <div class="bg-green-500 text-white p-3 sm:p-4 rounded-full w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 flex items-center justify-center">
+                        <svg class="h-8 w-8 sm:h-10 sm:w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Studio Menulis</h2>
+                    <p class="text-gray-600 text-sm sm:text-base px-4">Latihan menulis yang menyenangkan untuk meningkatkan kemampuanmu!</p>
+                </div>
+
+                <!-- Fitur Menebali -->
+                <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6">
+                    <h3 class="text-xl sm:text-2xl font-bold text-green-600 mb-4 sm:mb-6 text-center sm:text-left">🖊️ Latihan Menebali</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                        <!-- Menebali Garis -->
+                        <div class="feature-card bg-gradient-to-br from-blue-400 to-blue-600 text-white p-4 sm:p-6 rounded-xl sm:rounded-2xl cursor-pointer transition-transform hover:scale-105 touch-manipulation" data-target="page-menebali-garis">
+                            <div class="bg-white/20 p-2 sm:p-3 rounded-lg sm:rounded-xl w-fit mb-3 sm:mb-4 text-xl sm:text-2xl">📏</div>
+                            <h4 class="font-bold text-base sm:text-lg mb-2">Menebali Garis</h4>
+                            <p class="text-xs sm:text-sm opacity-90">Latihan menebalkan garis lurus, lengkung, dan zigzag</p>
+                        </div>
+
+                        <!-- Menebali Bangun Datar -->
+                        <a href="menebali-bangun-datar.html" class="feature-card block text-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg transform transition-transform hover:scale-105 active:scale-100 bg-gradient-to-br from-purple-400 to-purple-600 cursor-pointer touch-manipulation">
+                            <div class="bg-white/20 p-2 sm:p-3 rounded-lg sm:rounded-xl w-fit mb-3 sm:mb-4 text-xl sm:text-2xl">🔺</div>
+                            <h4 class="font-bold text-base sm:text-lg mb-2">Menebali Bangun Datar</h4>
+                            <p class="text-xs sm:text-sm opacity-90">Latihan menebalkan lingkaran, persegi, dan segitiga</p>
+                        </a>
+
+                        <!-- Menebali Huruf -->
+                        <a href="menebali-huruf.html" class="feature-card block text-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg transform transition-transform hover:scale-105 active:scale-100 bg-gradient-to-br from-orange-400 to-orange-600 cursor-pointer touch-manipulation sm:col-span-2 lg:col-span-1">
+                            <div class="bg-white/20 p-2 sm:p-3 rounded-lg sm:rounded-xl w-fit mb-3 sm:mb-4 text-xl sm:text-2xl">🔤</div>
+                            <h4 class="font-bold text-base sm:text-lg mb-2">Menebali Huruf</h4>
+                            <p class="text-xs sm:text-sm opacity-90">Latihan menebalkan huruf A-Z dan angka 0-9</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menebali Garis Page -->
+            <div id="page-menebali-garis" class="page">
+                <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6">
+                    <h3 class="text-xl sm:text-2xl font-bold text-blue-600 mb-4 sm:mb-6 text-center sm:text-left">📏 Latihan Menebali Garis</h3>
+                    
+                    <!-- Line Type Selection Cards -->
+                    <div class="mb-4 sm:mb-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-semibold text-gray-700 text-center sm:text-left">Pilih Jenis Garis:</h4>
+                            <button id="toggle-line-cards" class="bg-blue-500 text-white px-3 py-2 rounded-lg text-xs sm:text-sm hover:bg-blue-600 transition-all duration-200 touch-manipulation">
+                                🔽 Sembunyikan Kartu
+                            </button>
+                        </div>
+                        <div id="line-cards-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 transition-all duration-300">
+                            <!-- Garis Lurus -->
+                            <div class="line-card bg-gradient-to-br from-blue-100 to-blue-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-blue-400 transition-all duration-200 active" data-line-type="straight">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <line x1="5" y1="10" x2="55" y2="10" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-blue-700">Garis Lurus</p>
+                            </div>
+                            
+                            <!-- Garis Zigzag -->
+                            <div class="line-card bg-gradient-to-br from-purple-100 to-purple-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-purple-400 transition-all duration-200" data-line-type="zigzag">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <path d="M5,15 L15,5 L25,15 L35,5 L45,15 L55,5" stroke="#9333ea" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-purple-700">Garis Zigzag</p>
+                            </div>
+                            
+                            <!-- Garis Miring -->
+                            <div class="line-card bg-gradient-to-br from-green-100 to-green-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-400 transition-all duration-200" data-line-type="diagonal">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <line x1="5" y1="15" x2="55" y2="5" stroke="#16a34a" stroke-width="2" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-green-700">Garis Miring</p>
+                            </div>
+                            
+                            <!-- Garis Lengkung -->
+                            <div class="line-card bg-gradient-to-br from-orange-100 to-orange-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-orange-400 transition-all duration-200" data-line-type="curve">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <path d="M5,15 Q30,5 55,15" stroke="#ea580c" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-orange-700">Garis Lengkung</p>
+                            </div>
+                            
+                            <!-- Setengah Lingkaran -->
+                            <div class="line-card bg-gradient-to-br from-pink-100 to-pink-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-pink-400 transition-all duration-200" data-line-type="semicircle">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <path d="M10,15 A15,15 0 0,1 40,15" stroke="#ec4899" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-pink-700">Setengah Lingkaran</p>
+                            </div>
+                            
+                            <!-- Lingkaran -->
+                            <div class="line-card bg-gradient-to-br from-indigo-100 to-indigo-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-indigo-400 transition-all duration-200" data-line-type="circle">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <circle cx="30" cy="10" r="8" stroke="#4f46e5" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-indigo-700">Lingkaran</p>
+                            </div>
+                            
+                            <!-- Garis Bergelombang -->
+                            <div class="line-card bg-gradient-to-br from-teal-100 to-teal-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-teal-400 transition-all duration-200" data-line-type="wave">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <path d="M5,10 Q15,5 25,10 T45,10 T55,10" stroke="#0f766e" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-teal-700">Garis Gelombang</p>
+                            </div>
+                            
+                            <!-- Garis Spiral -->
+                            <div class="line-card bg-gradient-to-br from-red-100 to-red-200 p-3 rounded-lg cursor-pointer border-2 border-transparent hover:border-red-400 transition-all duration-200" data-line-type="spiral">
+                                <div class="h-12 flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 60 20" class="w-full h-8">
+                                        <path d="M30,10 m-8,0 a8,8 0 1,1 16,0 a6,6 0 1,1 -12,0 a4,4 0 1,1 8,0 a2,2 0 1,1 -4,0" stroke="#dc2626" stroke-width="1.5" fill="none" stroke-dasharray="2,1"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-center text-red-700">Garis Spiral</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tools -->
+                    <div class="mb-4 sm:mb-6">
+                        <div class="flex flex-wrap gap-2 sm:gap-3 mb-3 justify-center sm:justify-start">
+                            <button class="tool-btn bg-blue-500 text-white px-3 sm:px-4 py-2 rounded-lg active text-xs sm:text-sm touch-manipulation" data-tool="pencil">✏️ Pensil</button>
+                            <button class="tool-btn bg-gray-200 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" data-tool="eraser">🧽 Penghapus</button>
+                            <button class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm touch-manipulation" onclick="clearCanvas('canvas-garis')">🔄 Reset</button>
+                        </div>
+                        
+                        <!-- Brush Size Slider -->
+                        <div class="flex items-center gap-3 justify-center sm:justify-start">
+                            <span class="text-sm text-gray-600 font-medium">Ketebalan:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-500">1px</span>
+                                <input type="range" id="brush-size-garis" min="1" max="10" value="5" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                                <span class="text-xs text-gray-500">10px</span>
+                            </div>
+                            <span id="brush-value-garis" class="text-sm font-bold text-blue-600 min-w-[30px] text-center">5px</span>
+                        </div>
+                    </div>
+
+                    <!-- Drawing Area -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 sm:p-4 mb-4 sm:mb-6 bg-gray-50 canvas-container relative">
+                        <canvas id="canvas-garis" class="drawing-canvas w-full" width="1200" height="500"></canvas>
+                        <!-- Pattern overlay will be dynamically inserted here -->
+                        <div id="line-pattern-overlay" class="absolute inset-2 sm:inset-4 pointer-events-none opacity-30"></div>
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base px-2">Pilih jenis garis di atas, lalu tebalkan pola yang muncul di papan putih!</p>
+                        <button class="bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold hover:bg-green-600 text-sm sm:text-base touch-manipulation" onclick="checkGaris()">
+                            ✅ Periksa Hasil
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        let currentPage = 'page-studio-main';
+        const pages = document.querySelectorAll('.page');
+        const pageTitle = document.getElementById('page-title');
+        const pageTitles = {
+            'page-studio-main': 'Studio Menulis',
+            'page-menebali-garis': 'Menebali Garis'
+        };
+
+        function showPage(pageId) {
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            currentPage = pageId;
+            pageTitle.textContent = pageTitles[pageId];
+            initCanvas(pageId);
+            
+            // Initialize default pattern for line tracing page
+            if (pageId === 'page-menebali-garis') {
+                setTimeout(() => {
+                    initializeDefaultPattern();
+                }, 100);
+            }
+        }
+
+        // Event listeners
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('click', () => showPage(card.dataset.target));
+        });
+
+        document.getElementById('back-button').addEventListener('click', () => {
+            if (currentPage === 'page-studio-main') {
+                window.location.href = 'index.html';
+            } else {
+                showPage('page-studio-main');
+            }
+        });
+
+        // Canvas functionality
+        let isDrawing = false;
+        let currentTool = 'pencil';
+        let canvases = {};
+        let currentBrushSize = 5;
+
+        function initCanvas(pageId) {
+            let canvasId;
+            if (pageId === 'page-menebali-garis') canvasId = 'canvas-garis';
+            
+            if (!canvasId) return;
+
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            canvases[canvasId] = { canvas, ctx };
+            
+            // Setup brush size slider for current page
+            setupBrushSizeSlider(pageId);
+            
+            // Responsive canvas sizing
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                const containerWidth = container.clientWidth - 16; // Account for padding
+                const aspectRatio = 1200 / 500; // Updated aspect ratio
+                
+                let canvasWidth = Math.min(containerWidth, 1200);
+                let canvasHeight = canvasWidth / aspectRatio;
+                
+                // Set display size
+                canvas.style.width = canvasWidth + 'px';
+                canvas.style.height = canvasHeight + 'px';
+                
+                // Set actual size for better resolution
+                canvas.width = canvasWidth * 2;
+                canvas.height = canvasHeight * 2;
+                
+                // Scale the context to ensure correct drawing operations
+                ctx.scale(2, 2);
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            ctx.lineWidth = currentBrushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch, { passive: false });
+            canvas.addEventListener('touchmove', handleTouch, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+        
+        function setupBrushSizeSlider(pageId) {
+            let sliderId, valueId;
+            if (pageId === 'page-menebali-garis') {
+                sliderId = 'brush-size-garis';
+                valueId = 'brush-value-garis';
+            }
+            
+            const slider = document.getElementById(sliderId);
+            const valueDisplay = document.getElementById(valueId);
+            
+            if (slider && valueDisplay) {
+                slider.addEventListener('input', (e) => {
+                    currentBrushSize = parseInt(e.target.value);
+                    valueDisplay.textContent = currentBrushSize + 'px';
+                    
+                    // Update all active canvas contexts
+                    Object.values(canvases).forEach(({ctx}) => {
+                        ctx.lineWidth = currentBrushSize;
+                    });
+                });
+                
+                // Initialize display
+                valueDisplay.textContent = currentBrushSize + 'px';
+            }
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            const ctx = e.target.getContext('2d');
+            ctx.beginPath();
+            ctx.moveTo(x / 2, y / 2); // Account for 2x scaling
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = e.target.getBoundingClientRect();
+            const scaleX = e.target.width / rect.width;
+            const scaleY = e.target.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            const ctx = e.target.getContext('2d');
+            
+            if (currentTool === 'pencil') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = '#1f2937';
+            } else if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+            }
+            
+            ctx.lineTo(x / 2, y / 2); // Account for 2x scaling
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            if (e.touches.length > 1) return; // Ignore multi-touch
+            
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            e.target.dispatchEvent(mouseEvent);
+        }
+
+        // Tool selection
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('[data-tool]')) {
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'text-white');
+                    btn.classList.add('bg-gray-200');
+                });
+                e.target.classList.add('active');
+                if (currentPage === 'page-menebali-garis') e.target.classList.add('bg-blue-500', 'text-white');
+                else if (currentPage === 'page-menebali-bangun') e.target.classList.add('bg-purple-500', 'text-white');
+                else if (currentPage === 'page-menebali-huruf') e.target.classList.add('bg-orange-500', 'text-white');
+                currentTool = e.target.dataset.tool;
+            }
+        });
+
+        // Toggle line cards visibility
+        let lineCardsVisible = true;
+        const toggleLineCardsBtn = document.getElementById('toggle-line-cards');
+        const lineCardsContainer = document.getElementById('line-cards-container');
+        
+        if (toggleLineCardsBtn && lineCardsContainer) {
+            toggleLineCardsBtn.addEventListener('click', () => {
+                lineCardsVisible = !lineCardsVisible;
+                
+                if (lineCardsVisible) {
+                    // Show cards
+                    lineCardsContainer.style.display = 'grid';
+                    lineCardsContainer.style.opacity = '1';
+                    lineCardsContainer.style.transform = 'translateY(0)';
+                    toggleLineCardsBtn.innerHTML = '🔽 Sembunyikan Kartu';
+                    toggleLineCardsBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    toggleLineCardsBtn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+                } else {
+                    // Hide cards
+                    lineCardsContainer.style.opacity = '0';
+                    lineCardsContainer.style.transform = 'translateY(-20px)';
+                    setTimeout(() => {
+                        lineCardsContainer.style.display = 'none';
+                    }, 300);
+                    toggleLineCardsBtn.innerHTML = '📊 Tampilkan Kartu';
+                    toggleLineCardsBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                    toggleLineCardsBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+                }
+            });
+        }
+
+        // Line card selection
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-line-type]')) {
+                const card = e.target.closest('[data-line-type]');
+                const lineType = card.dataset.lineType;
+                
+                // Update active state
+                document.querySelectorAll('.line-card').forEach(btn => {
+                    btn.classList.remove('active', 'border-blue-400', 'border-purple-400', 'border-green-400', 'border-orange-400', 'border-pink-400', 'border-indigo-400', 'border-teal-400', 'border-red-400');
+                    btn.classList.add('border-transparent');
+                });
+                
+                // Add active state to selected card
+                card.classList.add('active');
+                if (lineType === 'straight') card.classList.add('border-blue-400');
+                else if (lineType === 'zigzag') card.classList.add('border-purple-400');
+                else if (lineType === 'diagonal') card.classList.add('border-green-400');
+                else if (lineType === 'curve') card.classList.add('border-orange-400');
+                else if (lineType === 'semicircle') card.classList.add('border-pink-400');
+                else if (lineType === 'circle') card.classList.add('border-indigo-400');
+                else if (lineType === 'wave') card.classList.add('border-teal-400');
+                else if (lineType === 'spiral') card.classList.add('border-red-400');
+                
+                // Generate pattern on canvas overlay
+                generateLinePattern(lineType);
+            }
+        });
+
+        // Clear canvas
+        function clearCanvas(canvasId) {
+            if (canvases[canvasId]) {
+                const { canvas, ctx } = canvases[canvasId];
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Check functions
+        function checkGaris() {
+            alert('🎉 Bagus! Kamu berhasil menebali garis dengan baik!');
+            addStars(50);
+        }
+
+        // Star system
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        const starCountDisplay = document.getElementById('star-count');
+
+        function updateStarDisplay() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+        }
+
+        function addStars(amount) {
+            starCount += amount;
+            localStorage.setItem('starCount', starCount);
+            updateStarDisplay();
+        }
+
+        // Generate line pattern function
+        function generateLinePattern(lineType) {
+            const overlay = document.getElementById('line-pattern-overlay');
+            if (!overlay) return;
+            
+            // Clear previous pattern
+            overlay.innerHTML = '';
+            
+            // Create SVG for the pattern
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'w-full h-full');
+            svg.setAttribute('viewBox', '0 0 800 300');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            
+            let pathElement;
+            
+            switch (lineType) {
+                case 'straight':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    pathElement.setAttribute('x1', '50');
+                    pathElement.setAttribute('y1', '150');
+                    pathElement.setAttribute('x2', '750');
+                    pathElement.setAttribute('y2', '150');
+                    pathElement.setAttribute('stroke', '#3b82f6');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'zigzag':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathElement.setAttribute('d', 'M50,200 L150,100 L250,200 L350,100 L450,200 L550,100 L650,200 L750,100');
+                    pathElement.setAttribute('stroke', '#9333ea');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('fill', 'none');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'diagonal':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    pathElement.setAttribute('x1', '50');
+                    pathElement.setAttribute('y1', '200');
+                    pathElement.setAttribute('x2', '750');
+                    pathElement.setAttribute('y2', '100');
+                    pathElement.setAttribute('stroke', '#16a34a');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'curve':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathElement.setAttribute('d', 'M50,200 Q400,50 750,200');
+                    pathElement.setAttribute('stroke', '#ea580c');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('fill', 'none');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'semicircle':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathElement.setAttribute('d', 'M150,200 A100,100 0 0,1 350,200 M450,200 A100,100 0 0,1 650,200');
+                    pathElement.setAttribute('stroke', '#ec4899');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('fill', 'none');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'circle':
+                    // Create multiple circles
+                    const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle1.setAttribute('cx', '200');
+                    circle1.setAttribute('cy', '150');
+                    circle1.setAttribute('r', '60');
+                    circle1.setAttribute('stroke', '#4f46e5');
+                    circle1.setAttribute('stroke-width', '4');
+                    circle1.setAttribute('fill', 'none');
+                    circle1.setAttribute('stroke-dasharray', '8,4');
+                    
+                    const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle2.setAttribute('cx', '400');
+                    circle2.setAttribute('cy', '150');
+                    circle2.setAttribute('r', '60');
+                    circle2.setAttribute('stroke', '#4f46e5');
+                    circle2.setAttribute('stroke-width', '4');
+                    circle2.setAttribute('fill', 'none');
+                    circle2.setAttribute('stroke-dasharray', '8,4');
+                    
+                    const circle3 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle3.setAttribute('cx', '600');
+                    circle3.setAttribute('cy', '150');
+                    circle3.setAttribute('r', '60');
+                    circle3.setAttribute('stroke', '#4f46e5');
+                    circle3.setAttribute('stroke-width', '4');
+                    circle3.setAttribute('fill', 'none');
+                    circle3.setAttribute('stroke-dasharray', '8,4');
+                    
+                    svg.appendChild(circle1);
+                    svg.appendChild(circle2);
+                    svg.appendChild(circle3);
+                    overlay.appendChild(svg);
+                    return; // Exit early since we handled multiple elements
+                    
+                case 'wave':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathElement.setAttribute('d', 'M50,150 Q150,100 250,150 T450,150 T650,150 T750,150');
+                    pathElement.setAttribute('stroke', '#0f766e');
+                    pathElement.setAttribute('stroke-width', '4');
+                    pathElement.setAttribute('fill', 'none');
+                    pathElement.setAttribute('stroke-dasharray', '8,4');
+                    break;
+                    
+                case 'spiral':
+                    pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    pathElement.setAttribute('d', 'M400,150 m-80,0 a80,80 0 1,1 160,0 a60,60 0 1,1 -120,0 a40,40 0 1,1 80,0 a20,20 0 1,1 -40,0 a10,10 0 1,1 20,0');
+                    pathElement.setAttribute('stroke', '#dc2626');
+                    pathElement.setAttribute('stroke-width', '3');
+                    pathElement.setAttribute('fill', 'none');
+                    pathElement.setAttribute('stroke-dasharray', '6,3');
+                    break;
+                    
+                default:
+                    return;
+            }
+            
+            if (pathElement) {
+                svg.appendChild(pathElement);
+                overlay.appendChild(svg);
+            }
+        }
+        
+        // Initialize default pattern
+        function initializeDefaultPattern() {
+            // Set first card as active by default
+            const firstCard = document.querySelector('.line-card[data-line-type="straight"]');
+            if (firstCard) {
+                firstCard.classList.add('active', 'border-blue-400');
+                firstCard.classList.remove('border-transparent');
+                generateLinePattern('straight');
+            }
+        }
+
+        // Initialize
+        updateStarDisplay();
+        
+        // Initialize default pattern when page loads
+        setTimeout(() => {
+            if (currentPage === 'page-menebali-garis') {
+                initializeDefaultPattern();
+            }
+        }, 100);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taman Bermain - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .question-card {
+            transition: all 0.3s ease;
+            min-height: 400px;
+        }
+        
+        .option-btn {
+            transition: all 0.2s ease;
+            min-height: 50px;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .correct-answer {
+            background: #10b981 !important;
+            color: white !important;
+            border-color: #10b981 !important;
+        }
+        
+        .wrong-answer {
+            background: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+        
+        .disabled-option {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .quiz-image {
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+        }
+        
+        @media (max-width: 640px) {
+            .question-card {
+                min-height: 350px;
+            }
+            .quiz-image {
+                max-width: 150px;
+                max-height: 150px;
+            }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-5xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-white hover:text-blue-200 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold truncate px-2">🎮 Taman Bermain Quiz</h1>
+                <div class="bg-yellow-400 border border-yellow-500 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                    <span id="star-count" class="font-bold text-yellow-800 text-sm">0</span>
+                    <span class="text-sm">⭐</span>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-3 bg-white bg-opacity-20 rounded-full h-3">
+                <div id="progress-bar" class="progress-bar bg-yellow-400 h-full rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-sm mt-1 opacity-90">
+                <span>Soal <span id="current-question">1</span> dari 20</span>
+                <span>Skor: <span id="current-score">0</span></span>
+            </div>
+        </header>
+
+        <!-- Quiz Container -->
+        <main class="p-3 sm:p-6" id="quiz-container">
+            <!-- Start Screen -->
+            <div id="start-screen" class="text-center py-8 sm:py-12">
+                <div class="mb-6">
+                    <div class="text-6xl mb-4">🎯</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">Selamat Datang di Taman Bermain!</h2>
+                    <p class="text-gray-600 text-base sm:text-lg mb-6 max-w-2xl mx-auto">
+                        Ayo uji kemampuan membaca, menulis, dan mengenal bentuk dengan 20 soal menyenangkan!
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 max-w-2xl mx-auto">
+                    <div class="bg-blue-100 p-4 rounded-xl text-center">
+                        <div class="text-2xl mb-2">📚</div>
+                        <p class="text-sm font-medium text-blue-700">Game Membaca</p>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-xl text-center">
+                        <div class="text-2xl mb-2">✏️</div>
+                        <p class="text-sm font-medium text-green-700">Menebali Garis</p>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-xl text-center">
+                        <div class="text-2xl mb-2">🔺</div>
+                        <p class="text-sm font-medium text-purple-700">Bangun Datar</p>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-xl text-center">
+                        <div class="text-2xl mb-2">🔤</div>
+                        <p class="text-sm font-medium text-orange-700">Menebali Huruf</p>
+                    </div>
+                </div>
+                
+                <button id="start-quiz-btn" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 touch-manipulation">
+                    🚀 Mulai Quiz
+                </button>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="question-screen" class="hidden">
+                <div class="question-card bg-white rounded-2xl shadow-lg p-4 sm:p-6">
+                    <div class="text-center mb-6">
+                        <div id="question-category" class="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium mb-3"></div>
+                        <div class="flex items-center justify-center gap-3 mb-4">
+                            <h3 id="question-text" class="text-lg sm:text-xl font-bold text-gray-800"></h3>
+                            <button id="sound-button" class="hidden bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-full transition-all duration-200 touch-manipulation" title="Dengarkan kata">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.617.797L4.766 14H2a1 1 0 01-1-1V7a1 1 0 011-1h2.766l3.617-2.797a1 1 0 011 .873zM15 8a1 1 0 01.993.883L16 9v2a1 1 0 01-1.993.117L14 11V9a1 1 0 011-1zm2-2a1 1 0 01.993.883L18 7v6a1 1 0 01-1.993.117L16 13V7a1 1 0 011-1z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="question-image" class="mb-4 flex justify-center"></div>
+                    </div>
+                    
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Options will be dynamically generated -->
+                    </div>
+                    
+                    <div class="text-center mt-6">
+                        <button id="next-question-btn" class="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation hidden">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden text-center py-8">
+                <div class="mb-6">
+                    <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">Quiz Selesai!</h2>
+                </div>
+                
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-6 sm:p-8 mb-6 max-w-md mx-auto">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-green-600" id="correct-count">0</div>
+                            <div class="text-sm text-gray-600">Benar ✅</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-red-600" id="wrong-count">0</div>
+                            <div class="text-sm text-gray-600">Salah ❌</div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <div class="text-3xl sm:text-4xl font-bold text-purple-600 mb-2" id="final-score">0</div>
+                        <div class="text-gray-600">Nilai Akhir</div>
+                        <div class="text-sm text-gray-500 mt-1" id="score-calculation">(0 ÷ 2 = 0)</div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button id="restart-quiz-btn" class="bg-blue-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-600 transition-all duration-200 touch-manipulation">
+                        🔄 Ulangi Quiz
+                    </button>
+                    <button id="back-to-menu-btn" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-gray-600 transition-all duration-200 touch-manipulation">
+                        🏠 Kembali ke Menu
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Quiz Data - 20 Questions
+        const quizData = [
+            // Game Membaca (5 soal) - Membaca dan Memahami Konteks
+            {
+                category: "📚 Game Membaca",
+                question: "Menulis",
+                audioText: "Menulis",
+                image: null,
+                options: ["Ibu menulis resep", "Adik menangis", "Kakak makan", "Ayah tidur"],
+                correct: 0
+            },
+            {
+                category: "📚 Game Membaca", 
+                question: "Bermain",
+                audioText: "Bermain",
+                image: null,
+                options: ["Ibu memasak", "Anak bermain bola", "Ayah bekerja", "Nenek duduk"],
+                correct: 1
+            },
+            {
+                category: "📚 Game Membaca",
+                question: "Membaca",
+                audioText: "Membaca",
+                image: null,
+                options: ["Kakak menyanyi", "Adik menangis", "Ibu membaca buku", "Ayah tidur"],
+                correct: 2
+            },
+            {
+                category: "📚 Game Membaca",
+                question: "Makan",
+                audioText: "Makan",
+                image: null,
+                options: ["Burung terbang", "Kucing tidur", "Anjing berlari", "Anak makan nasi"],
+                correct: 3
+            },
+            {
+                category: "📚 Game Membaca",
+                question: "Tidur",
+                audioText: "Tidur",
+                image: null,
+                options: ["Kakak belajar", "Bayi tidur siang", "Ibu memasak", "Ayah bekerja"],
+                correct: 1
+            },
+            
+            // Menebali Garis (5 soal) - Game Mencocokkan dengan Garis
+            {
+                category: "✏️ Menebali Garis",
+                question: "Hubungkan gambar yang sama dengan garis lurus!",
+                type: "line_matching",
+                lineType: "straight",
+                image: null,
+                options: ["Apel kiri → Apel kanan", "Kotak kiri → Kotak kanan", "Burung kiri → Burung kanan", "Semua pasangan dengan garis lurus"],
+                correct: 3
+            },
+            {
+                category: "✏️ Menebali Garis",
+                question: "Hubungkan gambar yang sama dengan garis zigzag!",
+                type: "line_matching",
+                lineType: "zigzag",
+                image: null,
+                options: ["Segitiga ↯ Segitiga", "Lingkaran ↯ Lingkaran", "Kotak ↯ Kotak", "Semua pasangan dengan garis zigzag"],
+                correct: 3
+            },
+            {
+                category: "✏️ Menebali Garis",
+                question: "Hubungkan gambar yang sama dengan garis melengkung!",
+                type: "line_matching",
+                lineType: "curved",
+                image: null,
+                options: ["Jeruk ∼ Jeruk", "Pisang ∼ Pisang", "Daun ∼ Daun", "Semua pasangan dengan garis lengkung"],
+                correct: 3
+            },
+            {
+                category: "✏️ Menebali Garis",
+                question: "Hubungkan angka yang sama dengan garis lingkaran!",
+                type: "line_matching",
+                lineType: "circular",
+                image: null,
+                options: ["1 ↺ 1", "2 ↺ 2", "3 ↺ 3", "Semua pasangan dengan garis melingkar"],
+                correct: 3
+            },
+            {
+                category: "✏️ Menebali Garis",
+                question: "Hubungkan huruf yang sama dengan garis bergelombang!",
+                type: "line_matching",
+                lineType: "wavy",
+                image: null,
+                options: ["A 〜 A", "B 〜 B", "C 〜 C", "Semua pasangan dengan garis bergelombang"],
+                correct: 3
+            },
+            
+            // Menebali Bangun Datar (5 soal) - Game Mencocokkan Bentuk
+            {
+                category: "🔺 Bangun Datar",
+                question: "Hubungkan bentuk persegi yang sama!",
+                type: "shape_matching",
+                shapeType: "square",
+                image: null,
+                options: ["Persegi kiri ⬜ Persegi kanan", "Persegi biru ⬜ Persegi merah", "Persegi kecil ⬜ Persegi besar", "Semua pasangan persegi benar"],
+                correct: 3
+            },
+            {
+                category: "🔺 Bangun Datar",
+                question: "Hubungkan bentuk lingkaran yang sama!",
+                type: "shape_matching",
+                shapeType: "circle",
+                image: null,
+                options: ["Lingkaran hijau ⭕ Lingkaran kuning", "Lingkaran besar ⭕ Lingkaran kecil", "Lingkaran atas ⭕ Lingkaran bawah", "Semua pasangan lingkaran benar"],
+                correct: 3
+            },
+            {
+                category: "🔺 Bangun Datar",
+                question: "Hubungkan bentuk segitiga yang sama!",
+                type: "shape_matching",
+                shapeType: "triangle",
+                image: null,
+                options: ["Segitiga merah 🔺 Segitiga biru", "Segitiga runcing 🔺 Segitiga tumpul", "Segitiga kiri 🔺 Segitiga kanan", "Semua pasangan segitiga benar"],
+                correct: 3
+            },
+            {
+                category: "🔺 Bangun Datar",
+                question: "Hubungkan bentuk bintang yang sama!",
+                type: "shape_matching",
+                shapeType: "star",
+                image: null,
+                options: ["Bintang kuning ⭐ Bintang emas", "Bintang lima ⭐ Bintang enam", "Bintang besar ⭐ Bintang kecil", "Semua pasangan bintang benar"],
+                correct: 3
+            },
+            {
+                category: "🔺 Bangun Datar",
+                question: "Hubungkan bentuk hati yang sama!",
+                type: "shape_matching",
+                shapeType: "heart",
+                image: null,
+                options: ["Hati merah ❤️ Hati pink", "Hati besar ❤️ Hati kecil", "Hati kiri ❤️ Hati kanan", "Semua pasangan hati benar"],
+                correct: 3
+            },
+            
+            // Menebali Huruf (5 soal) - Game Menebali Huruf Sesungguhnya
+            {
+                category: "🔤 Menebali Huruf",
+                question: "Tebalkan huruf I dengan mengikuti garis putus-putus!",
+                type: "letter_tracing",
+                letterType: "I",
+                image: null,
+                options: ["Mulai dari atas ke bawah", "Mulai dari bawah ke atas", "Mulai dari tengah", "Bebas dari mana saja"],
+                correct: 0
+            },
+            {
+                category: "🔤 Menebali Huruf",
+                question: "Tebalkan huruf O dengan mengikuti arah yang benar!",
+                type: "letter_tracing",
+                letterType: "O",
+                image: null,
+                options: ["Searah jarum jam", "Berlawanan arah jarum jam", "Dari tengah keluar", "Bebas arah"],
+                correct: 1
+            },
+            {
+                category: "🔤 Menebali Huruf",
+                question: "Tebalkan huruf A dengan urutan garis yang tepat!",
+                type: "letter_tracing",
+                letterType: "A",
+                image: null,
+                options: ["Garis miring kiri, kanan, lalu garis tengah", "Garis tengah dulu, lalu miring", "Bebas urutan", "Dari bawah ke atas"],
+                correct: 0
+            },
+            {
+                category: "🔤 Menebali Huruf",
+                question: "Tebalkan angka 1 dengan teknik yang benar!",
+                type: "letter_tracing",
+                letterType: "1",
+                image: null,
+                options: ["Satu garis lurus dari atas ke bawah", "Garis miring dulu, lalu tegak", "Dari bawah ke atas", "Zigzag ke bawah"],
+                correct: 0
+            },
+            {
+                category: "🔤 Menebali Huruf",
+                question: "Tebalkan huruf B dengan langkah yang tepat!",
+                type: "letter_tracing",
+                letterType: "B",
+                image: null,
+                options: ["Garis tegak dulu, lalu lengkungan atas dan bawah", "Lengkungan dulu, baru garis tegak", "Semua bersamaan", "Bebas urutan"],
+                correct: 0
+            }
+        ];
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let selectedAnswer = null;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+        const backButton = document.getElementById('back-button');
+
+        // Text-to-Speech Function
+        function speakText(text) {
+            // Check if browser supports speech synthesis
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                speechSynthesis.cancel();
+                
+                // Create new speech utterance
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Set speech properties for Indonesian
+                utterance.lang = 'id-ID'; // Indonesian language
+                utterance.rate = 0.8; // Slightly slower for children
+                utterance.pitch = 1.1; // Slightly higher pitch for friendliness
+                utterance.volume = 0.9;
+                
+                // Speak the text
+                speechSynthesis.speak(utterance);
+                
+                // Visual feedback
+                const soundButton = document.getElementById('sound-button');
+                soundButton.classList.add('bg-green-500', 'animate-pulse');
+                soundButton.classList.remove('bg-blue-500');
+                
+                // Reset button after speech
+                utterance.onend = () => {
+                    soundButton.classList.remove('bg-green-500', 'animate-pulse');
+                    soundButton.classList.add('bg-blue-500');
+                };
+            } else {
+                alert('Browser tidak mendukung text-to-speech. Silakan gunakan browser yang lebih baru.');
+            }
+        }
+
+        // Navigation
+        backButton.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        backToMenuBtn.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        // Start Quiz
+        startQuizBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            showQuestion();
+        });
+
+        // Show Question
+        function showQuestion() {
+            const question = quizData[currentQuestionIndex];
+            
+            // Update progress
+            updateProgress();
+            
+            // Update question content
+            document.getElementById('question-category').textContent = question.category;
+            document.getElementById('question-text').textContent = question.question;
+            
+            // Show/hide sound button for reading questions
+            const soundButton = document.getElementById('sound-button');
+            if (question.audioText && question.category.includes('Game Membaca')) {
+                soundButton.classList.remove('hidden');
+                soundButton.onclick = () => speakText(question.audioText);
+            } else {
+                soundButton.classList.add('hidden');
+            }
+            
+            // Check if this is a line/shape/letter matching/tracing game
+            if (question.type === 'line_matching') {
+                showLineMatchingGame(question);
+            } else if (question.type === 'shape_matching') {
+                showShapeMatchingGame(question);
+            } else if (question.type === 'letter_matching') {
+                showLetterMatchingGame(question);
+            } else if (question.type === 'letter_tracing') {
+                showLetterTracingGame(question);
+            } else {
+                // Update question image
+                const imageContainer = document.getElementById('question-image');
+                if (question.image) {
+                    imageContainer.innerHTML = `<img src="${question.image}" alt="Question Image" class="quiz-image mx-auto rounded-lg">`;
+                } else {
+                    imageContainer.innerHTML = '';
+                }
+                
+                // Generate options
+                generateOptions(question);
+            }
+            
+            // Reset state
+            selectedAnswer = null;
+            nextQuestionBtn.classList.add('hidden');
+        }
+
+        // Generate Options
+        function generateOptions(question) {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-lg p-4 text-left font-medium transition-all duration-200 touch-manipulation';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="w-8 h-8 bg-white rounded-full flex items-center justify-center font-bold text-gray-600 mr-3">${String.fromCharCode(65 + index)}</span>
+                        <span>${option}</span>
+                    </div>
+                `;
+                button.addEventListener('click', () => selectAnswer(index, button));
+                container.appendChild(button);
+            });
+        }
+
+        // Select Answer
+        function selectAnswer(answerIndex, buttonElement) {
+            if (selectedAnswer !== null) return; // Prevent multiple selections
+            
+            selectedAnswer = answerIndex;
+            const question = quizData[currentQuestionIndex];
+            const isCorrect = answerIndex === question.correct;
+            
+            // Update score
+            if (isCorrect) {
+                correctAnswers++;
+                score += 5; // 5 points per correct answer
+            } else {
+                wrongAnswers++;
+            }
+            
+            // Show correct/wrong answers
+            const options = document.querySelectorAll('.option-btn');
+            options.forEach((option, index) => {
+                option.classList.add('disabled-option');
+                if (index === question.correct) {
+                    option.classList.add('correct-answer');
+                } else if (index === answerIndex && !isCorrect) {
+                    option.classList.add('wrong-answer');
+                }
+            });
+            
+            // Show next button
+            setTimeout(() => {
+                nextQuestionBtn.classList.remove('hidden');
+            }, 1000);
+        }
+
+        // Next Question
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // Update Progress
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('current-score').textContent = score;
+        }
+
+        // Show Results
+        function showResults() {
+            questionScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            const finalScore = Math.round(correctAnswers / 2); // Correct answers divided by 2
+            
+            // Update result display
+            document.getElementById('correct-count').textContent = correctAnswers;
+            document.getElementById('wrong-count').textContent = wrongAnswers;
+            document.getElementById('final-score').textContent = finalScore;
+            document.getElementById('score-calculation').textContent = `(${correctAnswers} ÷ 2 = ${finalScore})`;
+            
+            // Update emoji based on performance
+            const resultEmoji = document.getElementById('result-emoji');
+            if (correctAnswers >= 18) {
+                resultEmoji.textContent = '🏆';
+            } else if (correctAnswers >= 15) {
+                resultEmoji.textContent = '🎉';
+            } else if (correctAnswers >= 10) {
+                resultEmoji.textContent = '👍';
+            } else {
+                resultEmoji.textContent = '💪';
+            }
+            
+            // Add stars based on performance
+            addStars(correctAnswers * 10);
+        }
+
+        // Restart Quiz
+        restartQuizBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            selectedAnswer = null;
+            
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        // Star system
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        const starCountDisplay = document.getElementById('star-count');
+
+        function updateStarDisplay() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+        }
+
+        function addStars(amount) {
+            starCount += amount;
+            localStorage.setItem('starCount', starCount);
+            updateStarDisplay();
+        }
+
+        // Initialize
+        updateStarDisplay();
+        
+        // Line Matching Game Variables
+        let selectedObject = null;
+        let completedConnections = [];
+        let canvas = null;
+        let ctx = null;
+        
+        // Line Matching Game Function
+        function showLineMatchingGame(question) {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // Create interactive canvas area
+            const gameArea = document.createElement('div');
+            gameArea.className = 'line-matching-game bg-gray-50 rounded-lg p-4 relative';
+            gameArea.innerHTML = `
+                <div class="text-center mb-4">
+                    <p class="text-sm text-gray-600">Gambar garis ${question.lineType || 'lurus'} untuk menghubungkan objek yang sama!</p>
+                    <button id="clear-lines" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 mt-2">🗑️ Hapus Semua Garis</button>
+                </div>
+                <div class="game-canvas-container relative bg-white rounded border-2 border-gray-300" style="height: 300px;">
+                    <canvas id="drawing-canvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    <div id="objects-container" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="check-connections" class="bg-blue-500 text-white px-6 py-2 rounded font-bold hover:bg-blue-600">✓ Periksa Jawaban</button>
+                </div>
+            `;
+            
+            container.appendChild(gameArea);
+            
+            // Setup canvas and objects
+            setTimeout(() => {
+                setupInteractiveCanvas(question);
+                generateMatchingObjects(question);
+            }, 100);
+        }
+        
+        function setupInteractiveCanvas(question) {
+            canvas = document.getElementById('drawing-canvas');
+            if (!canvas) return;
+            
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            
+            // Reset drawing state
+            selectedObject = null;
+            completedConnections = [];
+            
+            // Click events for object selection
+            canvas.addEventListener('click', handleCanvasClick);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch);
+            
+            // Clear button (works for both lines and shapes)
+            const clearBtn = document.getElementById('clear-lines') || document.getElementById('clear-shapes');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', clearCanvas);
+            }
+            
+            // Check connections button
+            document.getElementById('check-connections').addEventListener('click', () => checkConnections(question));
+        }
+        
+        function generateMatchingObjects(question) {
+            const container = document.getElementById('objects-container');
+            if (!container) return;
+            
+            // Define objects to match based on question type
+            const objects = getObjectsForQuestion(question);
+            
+            container.innerHTML = '';
+            
+            // Left side objects
+            objects.left.forEach((obj, index) => {
+                const leftObj = document.createElement('div');
+                leftObj.className = 'absolute w-16 h-16 bg-white rounded-lg border-2 border-gray-400 flex items-center justify-center text-2xl font-bold cursor-pointer hover:bg-gray-100 pointer-events-auto';
+                leftObj.style.left = '20px';
+                leftObj.style.top = `${50 + index * 80}px`;
+                leftObj.textContent = obj.emoji;
+                leftObj.dataset.type = obj.type;
+                leftObj.dataset.side = 'left';
+                leftObj.dataset.index = index;
+                leftObj.addEventListener('click', () => handleObjectClick(leftObj));
+                container.appendChild(leftObj);
+            });
+            
+            // Right side objects
+            objects.right.forEach((obj, index) => {
+                const rightObj = document.createElement('div');
+                rightObj.className = 'absolute w-16 h-16 bg-white rounded-lg border-2 border-gray-400 flex items-center justify-center text-2xl font-bold cursor-pointer hover:bg-gray-100 pointer-events-auto';
+                rightObj.style.right = '20px';
+                rightObj.style.top = `${50 + index * 80}px`;
+                rightObj.textContent = obj.emoji;
+                rightObj.dataset.type = obj.type;
+                rightObj.dataset.side = 'right';
+                rightObj.dataset.index = index;
+                rightObj.addEventListener('click', () => handleObjectClick(rightObj));
+                container.appendChild(rightObj);
+            });
+        }
+        
+        function getObjectsForQuestion(question) {
+            const objectSets = {
+                straight: {
+                    left: [{emoji: '🍎', type: 'apple'}, {emoji: '📦', type: 'box'}, {emoji: '🐦', type: 'bird'}],
+                    right: [{emoji: '🐦', type: 'bird'}, {emoji: '🍎', type: 'apple'}, {emoji: '📦', type: 'box'}]
+                },
+                zigzag: {
+                    left: [{emoji: '🔺', type: 'triangle'}, {emoji: '⭕', type: 'circle'}, {emoji: '⬜', type: 'square'}],
+                    right: [{emoji: '⭕', type: 'circle'}, {emoji: '⬜', type: 'square'}, {emoji: '🔺', type: 'triangle'}]
+                },
+                curved: {
+                    left: [{emoji: '🍊', type: 'orange'}, {emoji: '🍌', type: 'banana'}, {emoji: '🍃', type: 'leaf'}],
+                    right: [{emoji: '🍃', type: 'leaf'}, {emoji: '🍊', type: 'orange'}, {emoji: '🍌', type: 'banana'}]
+                },
+                circular: {
+                    left: [{emoji: '1️⃣', type: 'one'}, {emoji: '2️⃣', type: 'two'}, {emoji: '3️⃣', type: 'three'}],
+                    right: [{emoji: '2️⃣', type: 'two'}, {emoji: '3️⃣', type: 'three'}, {emoji: '1️⃣', type: 'one'}]
+                },
+                wavy: {
+                    left: [{emoji: '🅰️', type: 'A'}, {emoji: '🅱️', type: 'B'}, {emoji: '©️', type: 'C'}],
+                    right: [{emoji: '🅱️', type: 'B'}, {emoji: '©️', type: 'C'}, {emoji: '🅰️', type: 'A'}]
+                }
+            };
+            
+            return objectSets[question.lineType] || objectSets.straight;
+        }
+        
+        // Shape Matching Game Function
+        function showShapeMatchingGame(question) {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // Create interactive canvas area
+            const gameArea = document.createElement('div');
+            gameArea.className = 'shape-matching-game bg-gray-50 rounded-lg p-4 relative';
+            gameArea.innerHTML = `
+                <div class="text-center mb-4">
+                    <p class="text-sm text-gray-600">Klik bentuk ${question.shapeType || 'geometri'} untuk menghubungkan yang sama!</p>
+                    <button id="clear-shapes" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 mt-2">🗑️ Hapus Semua Garis</button>
+                </div>
+                <div class="game-canvas-container relative bg-white rounded border-2 border-gray-300" style="height: 300px;">
+                    <canvas id="drawing-canvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    <div id="objects-container" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="check-connections" class="bg-blue-500 text-white px-6 py-2 rounded font-bold hover:bg-blue-600">✓ Periksa Jawaban</button>
+                </div>
+            `;
+            
+            container.appendChild(gameArea);
+            
+            // Setup canvas and objects
+            setTimeout(() => {
+                setupInteractiveCanvas(question);
+                generateShapeObjects(question);
+            }, 100);
+        }
+        
+        function generateShapeObjects(question) {
+            const container = document.getElementById('objects-container');
+            if (!container) return;
+            
+            // Define shape objects based on question type
+            const shapes = getShapesForQuestion(question);
+            
+            container.innerHTML = '';
+            
+            // Left side shapes
+            shapes.left.forEach((shape, index) => {
+                const leftObj = document.createElement('div');
+                leftObj.className = 'absolute w-16 h-16 bg-white rounded-lg border-2 border-gray-400 flex items-center justify-center text-2xl font-bold cursor-pointer hover:bg-gray-100 pointer-events-auto';
+                leftObj.style.left = '20px';
+                leftObj.style.top = `${50 + index * 80}px`;
+                leftObj.textContent = shape.emoji;
+                leftObj.dataset.type = shape.type;
+                leftObj.dataset.side = 'left';
+                leftObj.dataset.index = index;
+                leftObj.addEventListener('click', () => handleObjectClick(leftObj));
+                container.appendChild(leftObj);
+            });
+            
+            // Right side shapes
+            shapes.right.forEach((shape, index) => {
+                const rightObj = document.createElement('div');
+                rightObj.className = 'absolute w-16 h-16 bg-white rounded-lg border-2 border-gray-400 flex items-center justify-center text-2xl font-bold cursor-pointer hover:bg-gray-100 pointer-events-auto';
+                rightObj.style.right = '20px';
+                rightObj.style.top = `${50 + index * 80}px`;
+                rightObj.textContent = shape.emoji;
+                rightObj.dataset.type = shape.type;
+                rightObj.dataset.side = 'right';
+                rightObj.dataset.index = index;
+                rightObj.addEventListener('click', () => handleObjectClick(rightObj));
+                container.appendChild(rightObj);
+            });
+        }
+        
+        function getShapesForQuestion(question) {
+            const shapeSets = {
+                square: {
+                    left: [{emoji: '🟦', type: 'square_blue'}, {emoji: '🟥', type: 'square_red'}, {emoji: '🟨', type: 'square_yellow'}],
+                    right: [{emoji: '🟨', type: 'square_yellow'}, {emoji: '🟦', type: 'square_blue'}, {emoji: '🟥', type: 'square_red'}]
+                },
+                circle: {
+                    left: [{emoji: '🔵', type: 'circle_blue'}, {emoji: '🔴', type: 'circle_red'}, {emoji: '🟡', type: 'circle_yellow'}],
+                    right: [{emoji: '🟡', type: 'circle_yellow'}, {emoji: '🔴', type: 'circle_red'}, {emoji: '🔵', type: 'circle_blue'}]
+                },
+                triangle: {
+                    left: [{emoji: '🔺', type: 'triangle_red'}, {emoji: '🔻', type: 'triangle_down'}, {emoji: '📐', type: 'triangle_tool'}],
+                    right: [{emoji: '📐', type: 'triangle_tool'}, {emoji: '🔺', type: 'triangle_red'}, {emoji: '🔻', type: 'triangle_down'}]
+                },
+                star: {
+                    left: [{emoji: '⭐', type: 'star_yellow'}, {emoji: '🌟', type: 'star_bright'}, {emoji: '✨', type: 'star_sparkle'}],
+                    right: [{emoji: '🌟', type: 'star_bright'}, {emoji: '✨', type: 'star_sparkle'}, {emoji: '⭐', type: 'star_yellow'}]
+                },
+                heart: {
+                    left: [{emoji: '❤️', type: 'heart_red'}, {emoji: '💙', type: 'heart_blue'}, {emoji: '💚', type: 'heart_green'}],
+                    right: [{emoji: '💚', type: 'heart_green'}, {emoji: '❤️', type: 'heart_red'}, {emoji: '💙', type: 'heart_blue'}]
+                }
+            };
+            
+            return shapeSets[question.shapeType] || shapeSets.square;
+        }
+        
+        function handleCanvasClick(e) {
+            const pos = getMousePos(e);
+            const clickedObj = findObjectAtPoint(pos);
+            
+            if (clickedObj) {
+                handleObjectClick(clickedObj);
+            }
+        }
+        
+        function handleObjectClick(obj) {
+            // If no object is selected, select this object
+            if (!selectedObject) {
+                selectedObject = obj;
+                obj.style.backgroundColor = '#fbbf24'; // Yellow highlight for selection
+                obj.style.borderColor = '#f59e0b';
+                obj.style.transform = 'scale(1.1)';
+                return;
+            }
+            
+            // If same object clicked again, deselect
+            if (selectedObject === obj) {
+                deselectObject();
+                return;
+            }
+            
+            // Try to connect with selected object
+            if (selectedObject.dataset.side !== obj.dataset.side && selectedObject.dataset.type === obj.dataset.type) {
+                // Valid connection
+                createConnection(selectedObject, obj);
+                
+                // Visual feedback for successful connection
+                selectedObject.style.backgroundColor = '#22c55e';
+                obj.style.backgroundColor = '#22c55e';
+                selectedObject.style.borderColor = '#16a34a';
+                obj.style.borderColor = '#16a34a';
+                selectedObject.style.transform = 'scale(1)';
+                obj.style.transform = 'scale(1)';
+                
+                selectedObject = null;
+            } else {
+                // Invalid connection - show error feedback
+                obj.style.backgroundColor = '#ef4444';
+                obj.style.borderColor = '#dc2626';
+                
+                setTimeout(() => {
+                    obj.style.backgroundColor = 'white';
+                    obj.style.borderColor = '#9ca3af';
+                    deselectObject();
+                }, 1000);
+            }
+        }
+        
+        function deselectObject() {
+            if (selectedObject) {
+                selectedObject.style.backgroundColor = 'white';
+                selectedObject.style.borderColor = '#9ca3af';
+                selectedObject.style.transform = 'scale(1)';
+                selectedObject = null;
+            }
+        }
+        
+        function createConnection(obj1, obj2) {
+            const rect1 = obj1.getBoundingClientRect();
+            const rect2 = obj2.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            const start = {
+                x: (rect1.left + rect1.width/2) - canvasRect.left,
+                y: (rect1.top + rect1.height/2) - canvasRect.top
+            };
+            
+            const end = {
+                x: (rect2.left + rect2.width/2) - canvasRect.left,
+                y: (rect2.top + rect2.height/2) - canvasRect.top
+            };
+            
+            completedConnections.push({
+                start: start,
+                end: end,
+                type: obj1.dataset.type,
+                valid: true
+            });
+            
+            redrawCanvas();
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0] || e.changedTouches[0];
+            const pos = {
+                x: touch.clientX - canvas.getBoundingClientRect().left,
+                y: touch.clientY - canvas.getBoundingClientRect().top
+            };
+            
+            const clickedObj = findObjectAtPoint(pos);
+            if (clickedObj) {
+                handleObjectClick(clickedObj);
+            }
+        }
+        
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+        
+        function findObjectAtPoint(point) {
+            const objects = document.querySelectorAll('#objects-container > div');
+            for (let obj of objects) {
+                const rect = obj.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+                const objX = rect.left - canvasRect.left;
+                const objY = rect.top - canvasRect.top;
+                
+                if (point.x >= objX && point.x <= objX + rect.width && 
+                    point.y >= objY && point.y <= objY + rect.height) {
+                    return obj;
+                }
+            }
+            return null;
+        }
+        
+        function drawLine(start, end, color, width) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            ctx.beginPath();
+            ctx.moveTo(start.x, start.y);
+            ctx.lineTo(end.x, end.y);
+            ctx.stroke();
+        }
+        
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Redraw all completed connections
+            completedConnections.forEach(connection => {
+                drawLine(connection.start, connection.end, connection.valid ? '#22c55e' : '#ef4444', 3);
+            });
+        }
+        
+        function clearCanvas() {
+            completedConnections = [];
+            selectedObject = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Reset object colors and transforms
+            const objects = document.querySelectorAll('#objects-container > div');
+            objects.forEach(obj => {
+                obj.style.backgroundColor = 'white';
+                obj.style.borderColor = '#9ca3af';
+                obj.style.transform = 'scale(1)';
+            });
+        }
+        
+        function checkConnections(question) {
+            const requiredConnections = 3; // Number of pairs to connect
+            const validConnections = completedConnections.filter(conn => conn.valid).length;
+            
+            if (validConnections >= requiredConnections) {
+                // Success
+                selectedAnswer = 3; // "Semua pasangan benar"
+                correctAnswers++;
+                score += 5;
+                
+                // Show success message
+                showConnectionResult(true, `Hebat! Kamu berhasil menghubungkan ${validConnections} pasangan!`);
+            } else {
+                // Need more connections
+                wrongAnswers++;
+                showConnectionResult(false, `Kamu perlu menghubungkan ${requiredConnections - validConnections} pasangan lagi!`);
+            }
+        }
+        
+        function showConnectionResult(success, message) {
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 p-6 rounded-lg text-white font-bold text-center ${success ? 'bg-green-500' : 'bg-orange-500'}`;
+            resultDiv.innerHTML = `
+                <div class="text-4xl mb-2">${success ? '🎉' : '💪'}</div>
+                <div>${message}</div>
+            `;
+            
+            document.body.appendChild(resultDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(resultDiv);
+                if (success) {
+                    nextQuestionBtn.classList.remove('hidden');
+                }
+            }, 2000);
+        }
+        
+        // Letter Tracing Game Function - Actual Letter Tracing
+        function showLetterTracingGame(question) {
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // Create interactive canvas area for letter tracing
+            const gameArea = document.createElement('div');
+            gameArea.className = 'letter-tracing-game bg-gray-50 rounded-lg p-4 relative';
+            gameArea.innerHTML = `
+                <div class="text-center mb-4">
+                    <p class="text-sm text-gray-600">Tebalkan huruf ${question.letterType} dengan mengikuti garis putus-putus!</p>
+                    <div class="flex gap-2 justify-center mt-2">
+                        <button id="clear-tracing" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">🗑️ Hapus</button>
+                        <button id="show-guide" class="bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600">📝 Petunjuk</button>
+                    </div>
+                </div>
+                <div class="game-canvas-container relative bg-white rounded border-2 border-gray-300" style="height: 350px;">
+                    <canvas id="tracing-canvas" class="absolute top-0 left-0 w-full h-full cursor-crosshair"></canvas>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="check-tracing" class="bg-blue-500 text-white px-6 py-2 rounded font-bold hover:bg-blue-600">✓ Selesai Menebalkan</button>
+                </div>
+                <div class="mt-2 text-center">
+                    <p class="text-xs text-gray-500">Gunakan mouse atau jari untuk menebalkan huruf</p>
+                </div>
+            `;
+            
+            container.appendChild(gameArea);
+            
+            // Setup canvas for letter tracing
+            setTimeout(() => {
+                setupLetterTracingCanvas(question);
+            }, 100);
+        }
+        
+        function setupLetterTracingCanvas(question) {
+            const tracingCanvas = document.getElementById('tracing-canvas');
+            if (!tracingCanvas) return;
+            
+            const tracingCtx = tracingCanvas.getContext('2d');
+            
+            // Set canvas size
+            const container = tracingCanvas.parentElement;
+            tracingCanvas.width = container.offsetWidth;
+            tracingCanvas.height = container.offsetHeight;
+            
+            let isDrawing = false;
+            let tracingPath = [];
+            
+            // Draw the letter outline
+            drawLetterOutline(tracingCtx, question.letterType, tracingCanvas.width, tracingCanvas.height);
+            
+            // Mouse events
+            tracingCanvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+                const rect = tracingCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                tracingPath.push({x, y});
+            });
+            
+            tracingCanvas.addEventListener('mousemove', (e) => {
+                if (!isDrawing) return;
+                
+                const rect = tracingCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                tracingPath.push({x, y});
+                
+                // Draw user's tracing
+                tracingCtx.strokeStyle = '#f97316';
+                tracingCtx.lineWidth = 8;
+                tracingCtx.lineCap = 'round';
+                tracingCtx.lineJoin = 'round';
+                
+                if (tracingPath.length > 1) {
+                    tracingCtx.beginPath();
+                    tracingCtx.moveTo(tracingPath[tracingPath.length - 2].x, tracingPath[tracingPath.length - 2].y);
+                    tracingCtx.lineTo(x, y);
+                    tracingCtx.stroke();
+                }
+            });
+            
+            tracingCanvas.addEventListener('mouseup', () => {
+                isDrawing = false;
+            });
+            
+            // Touch events for mobile
+            tracingCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isDrawing = true;
+                const rect = tracingCanvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+                tracingPath.push({x, y});
+            });
+            
+            tracingCanvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!isDrawing) return;
+                
+                const rect = tracingCanvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+                
+                tracingPath.push({x, y});
+                
+                // Draw user's tracing
+                tracingCtx.strokeStyle = '#f97316';
+                tracingCtx.lineWidth = 8;
+                tracingCtx.lineCap = 'round';
+                tracingCtx.lineJoin = 'round';
+                
+                if (tracingPath.length > 1) {
+                    tracingCtx.beginPath();
+                    tracingCtx.moveTo(tracingPath[tracingPath.length - 2].x, tracingPath[tracingPath.length - 2].y);
+                    tracingCtx.lineTo(x, y);
+                    tracingCtx.stroke();
+                }
+            });
+            
+            tracingCanvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                isDrawing = false;
+            });
+            
+            // Clear button
+            document.getElementById('clear-tracing').addEventListener('click', () => {
+                tracingCtx.clearRect(0, 0, tracingCanvas.width, tracingCanvas.height);
+                drawLetterOutline(tracingCtx, question.letterType, tracingCanvas.width, tracingCanvas.height);
+                tracingPath = [];
+            });
+            
+            // Show guide button
+            document.getElementById('show-guide').addEventListener('click', () => {
+                showTracingGuide(tracingCtx, question.letterType, tracingCanvas.width, tracingCanvas.height);
+            });
+            
+            // Check tracing button
+            document.getElementById('check-tracing').addEventListener('click', () => {
+                if (tracingPath.length > 10) {
+                    // Assume success if user has drawn something
+                    selectedAnswer = question.correct;
+                    correctAnswers++;
+                    score += 5;
+                    
+                    // Show success message
+                    const checkBtn = document.getElementById('check-tracing');
+                    checkBtn.textContent = '✓ Bagus! Huruf berhasil ditebalkan!';
+                    checkBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                    checkBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+                    
+                    // Show next button after delay
+                    setTimeout(() => {
+                        nextQuestionBtn.classList.remove('hidden');
+                    }, 1500);
+                } else {
+                    // Show error message
+                    const checkBtn = document.getElementById('check-tracing');
+                    checkBtn.textContent = 'Coba tebalkan hurufnya dulu!';
+                    checkBtn.classList.remove('bg-blue-500');
+                    checkBtn.classList.add('bg-red-500');
+                    
+                    setTimeout(() => {
+                        checkBtn.textContent = '✓ Selesai Menebalkan';
+                        checkBtn.classList.remove('bg-red-500');
+                        checkBtn.classList.add('bg-blue-500');
+                    }, 2000);
+                }
+            });
+        }
+        
+        function drawLetterOutline(ctx, letter, width, height) {
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            ctx.strokeStyle = '#d1d5db';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 5]);
+            ctx.font = 'bold 200px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Draw dotted outline of the letter
+            ctx.strokeText(letter, centerX, centerY);
+            
+            // Add guidelines
+            ctx.setLineDash([]);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 1;
+            
+            // Horizontal guidelines
+            ctx.beginPath();
+            ctx.moveTo(50, centerY - 100);
+            ctx.lineTo(width - 50, centerY - 100);
+            ctx.moveTo(50, centerY + 100);
+            ctx.lineTo(width - 50, centerY + 100);
+            ctx.stroke();
+        }
+        
+        function showTracingGuide(ctx, letter, width, height) {
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            // Show animated guide for letter formation
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([]);
+            
+            // Letter-specific guides
+            switch(letter) {
+                case 'I':
+                    // Show top to bottom line
+                    drawArrow(ctx, centerX, centerY - 100, centerX, centerY + 100);
+                    break;
+                case 'O':
+                    // Show circular motion
+                    drawCircularArrow(ctx, centerX, centerY, 80);
+                    break;
+                case 'A':
+                    // Show formation sequence
+                    drawArrow(ctx, centerX - 50, centerY + 100, centerX, centerY - 100);
+                    setTimeout(() => {
+                        drawArrow(ctx, centerX, centerY - 100, centerX + 50, centerY + 100);
+                    }, 500);
+                    setTimeout(() => {
+                        drawArrow(ctx, centerX - 25, centerY + 25, centerX + 25, centerY + 25);
+                    }, 1000);
+                    break;
+                case '1':
+                    // Show straight line
+                    drawArrow(ctx, centerX, centerY - 100, centerX, centerY + 100);
+                    break;
+                case 'B':
+                    // Show vertical line then curves
+                    drawArrow(ctx, centerX - 30, centerY - 100, centerX - 30, centerY + 100);
+                    break;
+            }
+        }
+        
+        function drawArrow(ctx, fromX, fromY, toX, toY) {
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+            
+            // Arrow head
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - 10 * Math.cos(angle - Math.PI/6), toY - 10 * Math.sin(angle - Math.PI/6));
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - 10 * Math.cos(angle + Math.PI/6), toY - 10 * Math.sin(angle + Math.PI/6));
+            ctx.stroke();
+        }
+        
+        function drawCircularArrow(ctx, centerX, centerY, radius) {
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 1.5 * Math.PI);
+            ctx.stroke();
+            
+            // Arrow head
+            const x = centerX - radius;
+            const y = centerY;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 10, y - 10);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 10, y + 10);
+            ctx.stroke();
+        }
+    </script>
+</body>
+</html>

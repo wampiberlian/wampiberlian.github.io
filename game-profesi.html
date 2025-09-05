@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Profesi - BERLIAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .profession-card {
+            transition: all 0.3s ease;
+            min-height: 200px;
+        }
+        
+        .profession-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .profession-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 3rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .purchased {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #10b981;
+        }
+        
+        .purchased .profession-avatar {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .insufficient-stars {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .star-price {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+        
+        .purchase-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            transition: all 0.3s ease;
+        }
+        
+        .purchase-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .purchased-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 640px) {
+            .profession-card {
+                min-height: 180px;
+            }
+            
+            .profession-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen p-2 sm:p-4">
+    <div class="w-full max-w-sm sm:max-w-2xl md:max-w-4xl lg:max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden min-h-[85vh] sm:min-h-[80vh]">
+        <!-- Header -->
+        <header class="p-3 sm:p-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+            <div class="flex justify-between items-center">
+                <button id="back-button" class="text-white hover:text-blue-200 p-2 touch-manipulation">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold truncate px-2">👨‍💼 Game Profesi</h1>
+                <div class="bg-yellow-400 border border-yellow-500 rounded-full px-2 sm:px-3 py-1 flex items-center gap-1">
+                    <span id="star-count" class="font-bold text-yellow-800 text-sm">0</span>
+                    <span class="text-sm">⭐</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-3 sm:p-6 overflow-y-auto max-h-[calc(85vh-80px)]">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">🎯 Koleksi Profesi</h2>
+                <p class="text-gray-600 text-sm sm:text-base">Beli avatar profesi favoritmu dengan bintang yang sudah dikumpulkan!</p>
+                <div class="mt-4 bg-yellow-100 border border-yellow-300 rounded-lg p-3">
+                    <p class="text-yellow-800 font-semibold text-sm">💡 Setiap profesi hanya 100 bintang!</p>
+                </div>
+            </div>
+
+            <!-- Profession Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Police Officer -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="police" data-price="100">
+                    <div class="profession-avatar text-white">👮</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Polisi</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Doctor -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="doctor" data-price="100">
+                    <div class="profession-avatar text-white">👨‍⚕️</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Dokter</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Teacher -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="teacher" data-price="100">
+                    <div class="profession-avatar text-white">👩‍🏫</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Guru</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Firefighter -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="firefighter" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🚒</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Pemadam</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chef -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="chef" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🍳</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Koki</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pilot -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="pilot" data-price="100">
+                    <div class="profession-avatar text-white">👨‍✈️</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Pilot</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Engineer -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="engineer" data-price="100">
+                    <div class="profession-avatar text-white">👷‍♂️</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Insinyur</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Astronaut -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="astronaut" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🚀</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Astronot</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scientist -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="scientist" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🔬</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Ilmuwan</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Artist -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="artist" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🎨</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Seniman</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Farmer -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="farmer" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🌾</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Petani</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Musician -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="musician" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🎤</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Musisi</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mechanic -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="mechanic" data-price="100">
+                    <div class="profession-avatar text-white">👨‍🔧</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Mekanik</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Judge -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="judge" data-price="100">
+                    <div class="profession-avatar text-white">👨‍⚖️</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Hakim</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Veterinarian -->
+                <div class="profession-card bg-white rounded-xl p-4 border-2 border-gray-200 shadow-lg" data-profession="veterinarian" data-price="100">
+                    <div class="profession-avatar text-white">🧑‍⚕️</div>
+                    <div class="text-center mt-3">
+                        <h3 class="font-bold text-sm text-gray-800">Dokter Hewan</h3>
+                        <div class="star-price text-xs mt-2">100 ⭐</div>
+                        <button class="purchase-btn w-full mt-3 text-white px-3 py-2 rounded-lg text-xs font-bold">
+                            Beli
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Modal -->
+            <div id="purchase-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+                    <div class="text-4xl mb-4" id="modal-avatar">👮</div>
+                    <h3 class="text-xl font-bold mb-2" id="modal-profession">Polisi</h3>
+                    <p class="text-gray-600 mb-4">Apakah kamu yakin ingin membeli profesi ini?</p>
+                    <div class="flex gap-3">
+                        <button id="confirm-purchase" class="flex-1 bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600">
+                            Beli (100 ⭐)
+                        </button>
+                        <button id="cancel-purchase" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-400">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Modal -->
+            <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-xl font-bold mb-2 text-green-600">Berhasil!</h3>
+                    <p class="text-gray-600 mb-4">Profesi berhasil dibeli dan telah ditambahkan ke koleksimu!</p>
+                    <button id="close-success" class="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+
+            <!-- Insufficient Stars Modal -->
+            <div id="insufficient-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white rounded-2xl p-6 max-w-sm mx-4 text-center">
+                    <div class="text-6xl mb-4">😔</div>
+                    <h3 class="text-xl font-bold mb-2 text-red-600">Bintang Tidak Cukup!</h3>
+                    <p class="text-gray-600 mb-4">Kamu membutuhkan lebih banyak bintang untuk membeli profesi ini. Ayo bermain lagi!</p>
+                    <button id="close-insufficient" class="bg-red-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-red-600">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.getElementById('back-button').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        // Star system
+        let starCount = parseInt(localStorage.getItem('starCount')) || 0;
+        let purchasedProfessions = JSON.parse(localStorage.getItem('purchasedProfessions')) || [];
+        const starCountDisplay = document.getElementById('star-count');
+
+        function updateStarDisplay() {
+            starCountDisplay.textContent = starCount.toLocaleString();
+        }
+
+        function saveProfessionData() {
+            localStorage.setItem('starCount', starCount);
+            localStorage.setItem('purchasedProfessions', JSON.stringify(purchasedProfessions));
+            
+            // Also update persistent storage
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+            if (userInfo && userInfo.userKey) {
+                const currentAvatar = JSON.parse(localStorage.getItem('currentAvatar')) || {emoji: '👤', name: 'Avatar Default'};
+                const persistentData = {
+                    userInfo: userInfo,
+                    starCount: starCount,
+                    currentAvatar: currentAvatar,
+                    purchasedProfessions: purchasedProfessions,
+                    lastLogin: new Date().toISOString()
+                };
+                localStorage.setItem(`userData_${userInfo.userKey}`, JSON.stringify(persistentData));
+            }
+        }
+
+        // Initialize display
+        updateStarDisplay();
+        updateProfessionCards();
+
+        function updateProfessionCards() {
+            const cards = document.querySelectorAll('.profession-card');
+            cards.forEach(card => {
+                const profession = card.dataset.profession;
+                const price = parseInt(card.dataset.price);
+                const button = card.querySelector('.purchase-btn');
+                
+                if (purchasedProfessions.includes(profession)) {
+                    // Already purchased
+                    card.classList.add('purchased');
+                    button.textContent = 'Dimiliki ✅';
+                    button.classList.remove('purchase-btn');
+                    button.classList.add('purchased-btn');
+                    button.disabled = true;
+                } else if (starCount < price) {
+                    // Insufficient stars
+                    card.classList.add('insufficient-stars');
+                    button.textContent = 'Bintang Kurang';
+                    button.disabled = true;
+                } else {
+                    // Available for purchase
+                    card.classList.remove('insufficient-stars', 'purchased');
+                    button.textContent = 'Beli';
+                    button.disabled = false;
+                    button.classList.add('purchase-btn');
+                    button.classList.remove('purchased-btn');
+                }
+            });
+        }
+
+        // Purchase functionality
+        let currentProfession = null;
+        const purchaseModal = document.getElementById('purchase-modal');
+        const successModal = document.getElementById('success-modal');
+        const insufficientModal = document.getElementById('insufficient-modal');
+
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('.purchase-btn') && !e.target.disabled) {
+                const card = e.target.closest('.profession-card');
+                const profession = card.dataset.profession;
+                const price = parseInt(card.dataset.price);
+                
+                if (starCount < price) {
+                    showInsufficientModal();
+                    return;
+                }
+                
+                currentProfession = {
+                    id: profession,
+                    price: price,
+                    name: card.querySelector('h3').textContent,
+                    avatar: card.querySelector('.profession-avatar').textContent
+                };
+                
+                showPurchaseModal();
+            }
+        });
+
+        function showPurchaseModal() {
+            document.getElementById('modal-avatar').textContent = currentProfession.avatar;
+            document.getElementById('modal-profession').textContent = currentProfession.name;
+            purchaseModal.classList.remove('hidden');
+        }
+
+        function showSuccessModal() {
+            successModal.classList.remove('hidden');
+        }
+
+        function showInsufficientModal() {
+            insufficientModal.classList.remove('hidden');
+        }
+
+        // Modal event listeners
+        document.getElementById('confirm-purchase').addEventListener('click', () => {
+            if (currentProfession && starCount >= currentProfession.price) {
+                // Deduct stars
+                starCount -= currentProfession.price;
+                
+                // Add to purchased professions
+                purchasedProfessions.push(currentProfession.id);
+                
+                // Save data
+                saveProfessionData();
+                
+                // Update displays
+                updateStarDisplay();
+                updateProfessionCards();
+                
+                // Show success modal
+                purchaseModal.classList.add('hidden');
+                showSuccessModal();
+                
+                currentProfession = null;
+            }
+        });
+
+        document.getElementById('cancel-purchase').addEventListener('click', () => {
+            purchaseModal.classList.add('hidden');
+            currentProfession = null;
+        });
+
+        document.getElementById('close-success').addEventListener('click', () => {
+            successModal.classList.add('hidden');
+        });
+
+        document.getElementById('close-insufficient').addEventListener('click', () => {
+            insufficientModal.classList.add('hidden');
+        });
+
+        // Close modals on backdrop click
+        [purchaseModal, successModal, insufficientModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    currentProfession = null;
+                }
+            });
+        });
+
+        // Update cards on page load
+        window.addEventListener('load', () => {
+            updateProfessionCards();
+        });
+    </script>
+</body>
+</html>
