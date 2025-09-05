@@ -406,7 +406,7 @@
             cards.forEach(card => {
                 const profession = card.dataset.profession;
                 const price = parseInt(card.dataset.price);
-                const button = card.querySelector('.purchase-btn');
+                const button = card.querySelector('button'); // More reliable selector
                 
                 if (purchasedProfessions.includes(profession)) {
                     // Already purchased
@@ -419,6 +419,7 @@
                     // Insufficient stars
                     card.classList.add('insufficient-stars');
                     button.textContent = 'Bintang Kurang';
+                    button.classList.remove('purchase-btn');
                     button.disabled = true;
                 } else {
                     // Available for purchase
@@ -442,10 +443,7 @@
             document.getElementById('collection-progress').textContent = `${purchasedCount}/${totalProfessions}`;
             document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
             
-            // Show celebration message if all professions are collected
-            if (purchasedCount === totalProfessions && purchasedCount > 0) {
-                showCompletionModal();
-            }
+            // Don't automatically show completion modal here - it will be handled in purchase flow
         }
 
         // Purchase functionality
@@ -457,10 +455,12 @@
         const completionModal = document.getElementById('completion-modal');
 
         document.addEventListener('click', (e) => {
-            if (e.target.matches('.purchase-btn') && !e.target.disabled) {
+            if (e.target.matches('button') && e.target.classList.contains('purchase-btn') && !e.target.disabled) {
                 const card = e.target.closest('.profession-card');
                 const profession = card.dataset.profession;
                 const price = parseInt(card.dataset.price);
+                
+                console.log(`Attempting to purchase: ${profession}, Price: ${price}, Current stars: ${starCount}`); // Debug log
                 
                 if (starCount < price) {
                     showInsufficientModal();
@@ -485,7 +485,14 @@
         }
 
         function showSuccessModal() {
+            // Ensure all other modals are hidden first
+            purchaseModal.classList.add('hidden');
+            insufficientModal.classList.add('hidden');
+            
+            // Show the success modal
             successModal.classList.remove('hidden');
+            
+            console.log('Success modal shown'); // Debug log
         }
 
         function showInsufficientModal() {
@@ -508,9 +515,23 @@
                 updateStarDisplay();
                 updateProfessionCards();
                 
-                // Show success modal
+                // Hide purchase modal first
                 purchaseModal.classList.add('hidden');
+                
+                // Always show success modal first
                 showSuccessModal();
+                
+                // Check if collection is complete and show completion modal after a delay
+                const totalProfessions = document.querySelectorAll('.profession-card').length;
+                if (purchasedProfessions.length === totalProfessions) {
+                    // Show completion modal after success modal has been displayed for a bit
+                    setTimeout(() => {
+                        if (!hasShownCompletionModal) {
+                            successModal.classList.add('hidden');
+                            showCompletionModal();
+                        }
+                    }, 2000); // 2 second delay
+                }
                 
                 currentProfession = null;
             }
